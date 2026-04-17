@@ -1,0 +1,2 @@
+field,value
+interpretation,"IQR outliers are flagged for review only. Because affective_valence is a bounded 0-100 self-report scale, extreme values may still be valid and should not be removed automatically."
