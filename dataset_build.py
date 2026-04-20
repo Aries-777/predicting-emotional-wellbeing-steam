@@ -70,7 +70,7 @@ def clean_survey_daily(path: Path) -> tuple[pd.DataFrame, CleaningSummary]:
     df = pd.read_csv(path)
     rows_input = len(df)
 
-    # User choice: keep all waves; remove duplicates by pid + date and keep latest timestamp.
+    # Keep all waves; remove duplicates by pid + date and keep latest timestamp.
     df["date"] = pd.to_datetime(df["date"], utc=True, errors="coerce")
     df = df.sort_values(["pid", "date"]).drop_duplicates(subset=["pid", "date"], keep="last")
 
@@ -166,9 +166,16 @@ def clean_nintendo(path: Path) -> tuple[pd.DataFrame, CleaningSummary]:
     df["session_start"] = pd.to_datetime(df["session_start"], utc=True, errors="coerce")
     df["session_end"] = pd.to_datetime(df["session_end"], utc=True, errors="coerce")
 
+    df = df.dropna(subset=["session_start", "session_end"]).copy()
+    df["duration_minutes"] = (df["session_end"] - df["session_start"]).dt.total_seconds() / 60.0
+    df = df.loc[df["duration_minutes"] > 0].copy()
+
     df = df.drop_duplicates(subset=["pid", "session_start", "session_end", "title_id"], keep="first")
     df = remove_nintendo_non_game_rows(df, NINTENDO_NON_GAME_KEYWORDS)
     df = merge_adjacent_sessions(df, gap_minutes=1)
+
+
+    df["duration_minutes"] = (df["session_end"] - df["session_start"]).dt.total_seconds() / 60.0
 
     now_utc = pd.Timestamp.now(tz="UTC")
     bad_future = (df["session_start"] > now_utc) | (df["session_end"] > now_utc)
@@ -195,29 +202,58 @@ def clean_nintendo(path: Path) -> tuple[pd.DataFrame, CleaningSummary]:
 def clean_steam(path: Path) -> tuple[pd.DataFrame, CleaningSummary]:
     df = pd.read_csv(path)
     rows_input = len(df)
-
     df["timestamp"] = pd.to_datetime(df["timestamp"], utc=True, errors="coerce")
-    df = df.sort_values(["pid", "title_id", "timestamp"])
-
-    diff_minutes = df.groupby(["pid", "title_id"], sort=False)["playtime_forever"].diff()
+    df["playtime_forever"] = pd.to_numeric(df["playtime_forever"], errors="coerce")
+    df = df.dropna(subset=["timestamp", "playtime_forever"]).copy()
+    df = df.drop_duplicates(subset=["pid", "title_id", "timestamp", "playtime_forever"]).copy()
+    df = df.sort_values(["pid", "title_id", "timestamp"]).copy()
+    # --- compute within-game cumulative diff ---
+    grouped = df.groupby(["pid", "title_id"], sort=False)
+    df["time_diff_min"] = grouped["timestamp"].diff().dt.total_seconds().div(60)
+    diff_minutes = grouped["playtime_forever"].diff()
+    # quality flags for later inspection
+    df["playtime_reset"] = diff_minutes < 0
+    df["raw_diff_over_60"] = diff_minutes > 60
     df["hourly_minutes_raw"] = diff_minutes.fillna(0)
+    # clean impossible values
     df["hourly_minutes_raw"] = df["hourly_minutes_raw"].clip(lower=0, upper=60)
+    # --- assign each record to a natural hour bucket ---
+    df["hour_bucket"] = df["timestamp"].dt.floor("h")
 
-    total_per_hour = df.groupby(["pid", "timestamp"], sort=False)["hourly_minutes_raw"].transform("sum")
+    # --- sum playtime within pid-hour-game first ---
+    per_game_hour = (
+        df.groupby(["pid", "hour_bucket", "title_id"], as_index=False, sort=False)
+        .agg(
+            hourly_minutes_raw=("hourly_minutes_raw", "sum"),
+            records_in_hour=("timestamp", "size"),
+            latest_timestamp=("timestamp", "max"),
+            steam_id=("steam_id", "first") if "steam_id" in df.columns else ("title_id", "first"),
+            game_ref=("game_ref", "first") if "game_ref" in df.columns else ("title_id", "first"),
+            had_playtime_reset=("playtime_reset", "max"),
+            had_raw_diff_over_60=("raw_diff_over_60", "max"),
+        )
+    )
+
+    per_game_hour["hourly_minutes_raw"] = per_game_hour["hourly_minutes_raw"].clip(lower=0, upper=60)
+    total_per_hour = per_game_hour.groupby(["pid", "hour_bucket"], sort=False)["hourly_minutes_raw"].transform("sum")
     scale = (60 / total_per_hour).where(total_per_hour > 60, other=1.0)
 
-    df["steam_hour_total_before_scaling"] = total_per_hour
-    df["steam_hour_scaled"] = total_per_hour > 60
-    df["hourly_minutes_clean"] = df["hourly_minutes_raw"] * scale
+    per_game_hour["steam_hour_total_before_scaling"] = total_per_hour
+    per_game_hour["steam_hour_scaled"] = total_per_hour > 60
+    per_game_hour["hourly_minutes_clean"] = per_game_hour["hourly_minutes_raw"] * scale
 
-    rows_output = len(df)
+    # make helper columns for later 24h features / session proxy
+    per_game_hour["hour_has_play"] = per_game_hour["hourly_minutes_clean"] > 0
+
+    rows_output = len(per_game_hour)
+
     return (
-        df,
+        per_game_hour.sort_values(["pid", "hour_bucket", "title_id"]).reset_index(drop=True),
         CleaningSummary(
             table_name="telemetry_steam",
             rows_input=rows_input,
             rows_output=rows_output,
-            rows_removed=rows_input - rows_output,
+            rows_removed=rows_input - len(df),  # rows removed during invalid/drop-duplicate stage
         ),
     )
 
@@ -241,87 +277,196 @@ def save_clean_outputs(
 # ---------------------------------------------------------------------------
 # Stage 2 – Aggregation: gaming features in the 24 h window before each survey
 # ---------------------------------------------------------------------------
+def build_steam_player_hour_table(steam: pd.DataFrame) -> pd.DataFrame:
+    """
+    Convert cleaned Steam game-hour data into player-hour data.
+    """
+    steam_hour = steam[["pid", "hour_bucket", "hourly_minutes_clean"]].copy()
+    steam_hour["hour_bucket"] = pd.to_datetime(steam_hour["hour_bucket"], utc=True)
 
+    player_hour = (
+        steam_hour.groupby(["pid", "hour_bucket"], as_index=False)
+        .agg(total_minutes_hour=("hourly_minutes_clean", "sum"))
+    )
+
+    player_hour["has_play"] = player_hour["total_minutes_hour"] > 0
+    player_hour = player_hour.sort_values(["pid", "hour_bucket"]).reset_index(drop=True)
+
+    return player_hour
 
 def aggregate_steam_24h(steam: pd.DataFrame, survey: pd.DataFrame) -> pd.DataFrame:
-    """Sum Steam hourly gaming within the exact 24 h rolling window that ends
-    at each participant's survey submission timestamp.
-
+    """
+    Aggregate Steam gameplay features within the 24 complete hourly buckets
+    preceding each participant's survey timestamp.
     Features produced (per pid × survey_ts):
-      steam_minutes_24h        – total play minutes (all polled hours summed)
+      steam_minutes_24h        – total play minutes
       steam_unique_games_24h   – distinct games played
     """
-    survey_keys = survey[["pid", "survey_ts"]].drop_duplicates()
+    survey_keys = survey[["pid", "survey_ts"]].drop_duplicates().copy()
+    survey_keys["survey_ts"] = pd.to_datetime(survey_keys["survey_ts"], utc=True)
 
-    steam_sub = steam[["pid", "timestamp", "hourly_minutes_clean", "title_id"]].copy()
-    steam_sub["timestamp"] = pd.to_datetime(steam_sub["timestamp"], utc=True)
+    steam_sub = steam[["pid", "hour_bucket", "hourly_minutes_clean", "title_id"]].copy()
+    steam_sub["hour_bucket"] = pd.to_datetime(steam_sub["hour_bucket"], utc=True)
 
-    # Many-to-many join on pid; subsequent filter cuts it to the 24 h window.
-    merged = survey_keys.merge(steam_sub, on="pid", how="inner")
+    merged = survey_keys.merge(steam_sub, on="pid", how="left")
 
-    window_start = merged["survey_ts"] - pd.Timedelta(hours=24)
-    in_window = (merged["timestamp"] >= window_start) & (merged["timestamp"] < merged["survey_ts"])
+    # Use the 24 complete hourly buckets before the survey hour
+    window_end = merged["survey_ts"].dt.floor("h")
+    window_start = window_end - pd.Timedelta(hours=24)
+
+    in_window = (
+        (merged["hour_bucket"] >= window_start) &
+        (merged["hour_bucket"] < window_end)
+    )
     windowed = merged.loc[in_window].copy()
 
-    active = windowed.loc[windowed["hourly_minutes_clean"] > 0]
+    active = windowed.loc[windowed["hourly_minutes_clean"] > 0].copy()
 
     total_agg = (
-        windowed.groupby(["pid", "survey_ts"])
+        windowed.groupby(["pid", "survey_ts"], as_index=False)
         .agg(steam_minutes_24h=("hourly_minutes_clean", "sum"))
-        .reset_index()
-    )
-    active_agg = (
-        active.groupby(["pid", "survey_ts"])
-        .agg(steam_unique_games_24h=("title_id", "nunique"))
-        .reset_index()
     )
 
-    return total_agg.merge(active_agg, on=["pid", "survey_ts"], how="left")
+    active_agg = (
+        active.groupby(["pid", "survey_ts"], as_index=False)
+        .agg(steam_unique_games_24h=("title_id", "nunique"))
+    )
+
+    out = survey_keys.merge(total_agg, on=["pid", "survey_ts"], how="left")
+    out = out.merge(active_agg, on=["pid", "survey_ts"], how="left")
+
+    out["steam_minutes_24h"] = out["steam_minutes_24h"].fillna(0)
+    out["steam_unique_games_24h"] = out["steam_unique_games_24h"].fillna(0)
+
+    return out
+
+def aggregate_steam_sessions_24h(steam: pd.DataFrame, survey: pd.DataFrame) -> pd.DataFrame:
+    """
+    Aggregate Steam session-like features within the 24 complete hourly buckets
+    preceding each participant's survey timestamp.
+
+    Session definition (hour-based proxy):
+      A session is a contiguous block of active hourly buckets.
+      A new session starts when the gap between two active hour buckets is > 1 hour.
+
+    Features produced (per pid × survey_ts):
+      session_count_24h        – number of active hour-block sessions in the window
+      max_session_length_24h   – maximum summed play minutes across one such session
+    """
+    survey_keys = survey[["pid", "survey_ts"]].drop_duplicates().copy()
+    survey_keys["survey_ts"] = pd.to_datetime(survey_keys["survey_ts"], utc=True)
+
+    player_hour = build_steam_player_hour_table(steam)
+
+    # Keep only active hours for session construction
+    player_hour = player_hour.loc[player_hour["has_play"]].copy()
+
+    merged = survey_keys.merge(player_hour, on="pid", how="left")
+
+    # Use the 24 complete hourly buckets before the survey hour
+    window_end = merged["survey_ts"].dt.floor("h")
+    window_start = window_end - pd.Timedelta(hours=24)
+
+    in_window = (
+        (merged["hour_bucket"] >= window_start) &
+        (merged["hour_bucket"] < window_end)
+    )
+    windowed = merged.loc[in_window].copy()
+
+    if windowed.empty:
+        out = survey_keys.copy()
+        out["session_count_24h"] = 0
+        out["max_session_length_24h"] = 0.0
+        return out
+
+    windowed = windowed.sort_values(["pid", "survey_ts", "hour_bucket"]).copy()
+
+    gap_hours = (
+        windowed.groupby(["pid", "survey_ts"])["hour_bucket"]
+        .diff()
+        .dt.total_seconds()
+        .div(3600)
+    )
+
+    windowed["new_session"] = gap_hours.isna() | (gap_hours > 1)
+    windowed["session_idx"] = (
+        windowed.groupby(["pid", "survey_ts"])["new_session"]
+        .cumsum()
+    )
+
+    session_count = (
+        windowed.groupby(["pid", "survey_ts"], as_index=False)
+        .agg(session_count_24h=("new_session", "sum"))
+    )
+
+    session_lengths = (
+        windowed.groupby(["pid", "survey_ts", "session_idx"], as_index=False)
+        .agg(session_minutes=("total_minutes_hour", "sum"))
+    )
+
+    max_session = (
+        session_lengths.groupby(["pid", "survey_ts"], as_index=False)
+        .agg(max_session_length_24h=("session_minutes", "max"))
+    )
+
+    out = survey_keys.merge(session_count, on=["pid", "survey_ts"], how="left")
+    out = out.merge(max_session, on=["pid", "survey_ts"], how="left")
+
+    out["session_count_24h"] = out["session_count_24h"].fillna(0)
+    out["max_session_length_24h"] = out["max_session_length_24h"].fillna(0)
+
+    return out
+
 
 
 def aggregate_nintendo_24h(nintendo: pd.DataFrame, survey: pd.DataFrame) -> pd.DataFrame:
-    """Aggregate Nintendo session-level data within the exact 24 h rolling
-    window ending at each survey submission.  Sessions that straddle the
-    window boundary are clipped: only the overlapping portion is counted.
+    """
+    Aggregate Nintendo session-level data within the 24 complete hourly windows
+    preceding each survey timestamp. Sessions crossing the window boundary are
+    clipped so that only the overlapping portion is counted.
 
     Features produced (per pid × survey_ts):
       nintendo_minutes_24h       – total overlapping play minutes
       nintendo_session_count_24h – number of sessions with any overlap
       nintendo_unique_games_24h  – distinct titles played
     """
-    survey_keys = survey[["pid", "survey_ts"]].drop_duplicates()
+    survey_keys = survey[["pid", "survey_ts"]].drop_duplicates().copy()
+    survey_keys["survey_ts"] = pd.to_datetime(survey_keys["survey_ts"], utc=True)
 
     nintendo_sub = nintendo[["pid", "session_start", "session_end", "title_id"]].copy()
     nintendo_sub["session_start"] = pd.to_datetime(nintendo_sub["session_start"], utc=True)
     nintendo_sub["session_end"] = pd.to_datetime(nintendo_sub["session_end"], utc=True)
 
-    merged = survey_keys.merge(nintendo_sub, on="pid", how="inner")
-    merged["window_start"] = merged["survey_ts"] - pd.Timedelta(hours=24)
+    merged = survey_keys.merge(nintendo_sub, on="pid", how="left")
 
-    in_window = (merged["session_start"] < merged["survey_ts"]) & (
+    # 与 Steam 保持一致：只使用问卷所在小时之前的 24 个完整小时窗口
+    merged["window_end"] = merged["survey_ts"].dt.floor("h")
+    merged["window_start"] = merged["window_end"] - pd.Timedelta(hours=24)
+
+    in_window = (merged["session_start"] < merged["window_end"]) & (
         merged["session_end"] > merged["window_start"]
     )
     windowed = merged.loc[in_window].copy()
 
     if windowed.empty:
-        return pd.DataFrame(
-            columns=[
-                "pid", "survey_ts",
-                "nintendo_minutes_24h", "nintendo_session_count_24h", "nintendo_unique_games_24h",
-            ]
-        )
+        out = survey_keys.copy()
+        out["nintendo_minutes_24h"] = 0.0
+        out["nintendo_session_count_24h"] = 0
+        out["nintendo_unique_games_24h"] = 0
+        return out
 
-    # Clip sessions to the window boundary (elementwise max/min).
+    # Clip sessions to the fixed window boundary
     overlap_start = windowed["session_start"].where(
         windowed["session_start"] > windowed["window_start"],
         windowed["window_start"],
     )
     overlap_end = windowed["session_end"].where(
-        windowed["session_end"] < windowed["survey_ts"],
-        windowed["survey_ts"],
+        windowed["session_end"] < windowed["window_end"],
+        windowed["window_end"],
     )
+
     windowed["overlap_minutes"] = (overlap_end - overlap_start).dt.total_seconds() / 60.0
-    windowed = windowed.loc[windowed["overlap_minutes"] > 0]
+    windowed = windowed.loc[windowed["overlap_minutes"] > 0].copy()
 
     agg = (
         windowed.groupby(["pid", "survey_ts"])
@@ -332,7 +477,13 @@ def aggregate_nintendo_24h(nintendo: pd.DataFrame, survey: pd.DataFrame) -> pd.D
         )
         .reset_index()
     )
-    return agg
+
+    out = survey_keys.merge(agg, on=["pid", "survey_ts"], how="left")
+    out["nintendo_minutes_24h"] = out["nintendo_minutes_24h"].fillna(0.0)
+    out["nintendo_session_count_24h"] = out["nintendo_session_count_24h"].fillna(0)
+    out["nintendo_unique_games_24h"] = out["nintendo_unique_games_24h"].fillna(0)
+
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -346,11 +497,24 @@ def merge_final_dataset(
     nintendo_agg: pd.DataFrame,
 ) -> pd.DataFrame:
     """Left-join gaming aggregations onto the survey anchor table.
-    Participants with no gaming observation on a given day retain NaN
-    in gaming columns (not filled with 0).
+
+    One row per pid × survey_ts is retained from the survey table.
+    Gaming aggregation columns are filled with 0 when no gameplay is observed
+    in the corresponding 24h window.
     """
+    # 防止聚合表意外重复键，避免 merge 后行数膨胀
+    steam_agg = steam_agg.drop_duplicates(subset=["pid", "survey_ts"]).copy()
+    nintendo_agg = nintendo_agg.drop_duplicates(subset=["pid", "survey_ts"]).copy()
+
     final = survey.merge(steam_agg, on=["pid", "survey_ts"], how="left")
     final = final.merge(nintendo_agg, on=["pid", "survey_ts"], how="left")
+
+    gaming_cols = [
+        col for col in final.columns
+        if col.startswith("steam_") or col.startswith("nintendo_")
+    ]
+    final[gaming_cols] = final[gaming_cols].fillna(0)
+
     return final
 
 
@@ -382,14 +546,17 @@ def select_modeling_columns(final: pd.DataFrame) -> pd.DataFrame:
         for column_name in requested_base_cols + social_gaming_cols + aggregated_gaming_cols
         if column_name in final.columns
     ]
-    return final[selected_cols].copy()
+
+    out = final[selected_cols].copy()
+    out = out.sort_values(["pid", "survey_ts"]).reset_index(drop=True)
+    return out
 
 
 # ---------------------------------------------------------------------------
 # Stage 4 – EDA outputs based on checklist (excluding Data Source section)
 # ---------------------------------------------------------------------------
 
-
+'''
 def load_codebook_lookup(codebook_path: Path) -> dict[str, dict[str, str]]:
     if not codebook_path.exists():
         return {}
@@ -811,7 +978,7 @@ def run_stage4_eda(modeling_df: pd.DataFrame) -> None:
         low_variance_df=low_variance_df,
         key_plot_paths=summary_plot_paths,
     )
-
+'''
 
 def main() -> None:
     ensure_output_dir()
@@ -834,33 +1001,47 @@ def main() -> None:
 
     # Stage 2 + 3: aggregate gaming per 24 h window, then merge onto survey.
     # survey_ts is the submission timestamp used as the window anchor.
-    survey_daily_clean["survey_ts"] = survey_daily_clean["date"]
+    survey_daily_clean["survey_ts"] = pd.to_datetime(
+        survey_daily_clean["date"], utc=True, errors="coerce"
+    )
 
-    print("Aggregating Steam 24 h features…")
-    steam_agg = aggregate_steam_24h(steam_clean, survey_daily_clean)
-    print(f"  Steam aggregation rows: {len(steam_agg):,}")
+    print("Aggregating Steam 24 h features...")
+    steam_24h = aggregate_steam_24h(steam_clean, survey_daily_clean)
+    steam_session_24h = aggregate_steam_sessions_24h(steam_clean, survey_daily_clean)
 
-    print("Aggregating Nintendo 24 h features…")
+    steam_features = steam_24h.merge(
+        steam_session_24h,
+        on=["pid", "survey_ts"],
+        how="left"
+    )
+    print(f"  Steam aggregation rows: {len(steam_features):,}")
+
+    print("Aggregating Nintendo 24 h features...")
     nintendo_agg = aggregate_nintendo_24h(nintendo_clean, survey_daily_clean)
     print(f"  Nintendo aggregation rows: {len(nintendo_agg):,}")
 
-    print("Merging final dataset…")
-    modeling_df = merge_final_dataset(survey_daily_clean, steam_agg, nintendo_agg)
+    print("Merging final dataset...")
+    modeling_df = merge_final_dataset(
+        survey=survey_daily_clean,
+        steam_agg=steam_features,
+        nintendo_agg=nintendo_agg,
+    )
     modeling_df = select_modeling_columns(modeling_df)
+
     modeling_df.to_csv(FINAL_DATASET_PATH, index=False, compression="gzip")
     print(f"Saved: {FINAL_DATASET_PATH}")
     print(f"  Final dataset shape: {modeling_df.shape}")
-    print(f"  Rows with any Steam data:    {modeling_df['steam_minutes_24h'].notna().sum():,}")
-    print(f"  Rows with any Nintendo data: {modeling_df['nintendo_minutes_24h'].notna().sum():,}")
-    print(f"  Rows with affective_valence: {modeling_df['affective_valence'].notna().sum():,}")
+    print(f"  Rows with non-zero Steam data:    {(modeling_df['steam_minutes_24h'] > 0).sum():,}")
+    print(f"  Rows with non-zero Nintendo data: {(modeling_df['nintendo_minutes_24h'] > 0).sum():,}")
+    print(f"  Rows with affective_valence:      {modeling_df['affective_valence'].notna().sum():,}")
 
-    print("Running Stage 4 EDA and writing outputs to EDA folder…")
+    '''print("Running Stage 4 EDA and writing outputs to EDA folder…")
     run_stage4_eda(modeling_df)
     print(f"Saved EDA Excel: {EDA_EXCEL_PATH}")
     print(f"Saved EDA Word summary: {EDA_SUMMARY_DOCX_PATH}")
     print(f"Saved EDA plots: {EDA_PLOTS_DIR}")
     print(f"Saved EDA tables: {EDA_TABLES_DIR}")
-
+'''
 
 if __name__ == "__main__":
     main()
