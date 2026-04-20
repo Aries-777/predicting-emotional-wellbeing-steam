@@ -12,8 +12,9 @@ except ModuleNotFoundError:
 	plt = None
 
 
-DATA_DIR = Path(__file__).resolve().parent
-CODEBOOK_PATH = DATA_DIR.parent.parent / "codebook.xlsx"
+PROJECT_DIR = Path(__file__).resolve().parent
+DATA_DIR = PROJECT_DIR / "open-play-1.1.0" / "data" / "raw"
+CODEBOOK_PATH = PROJECT_DIR / "open-play-1.1.0" / "codebook.xlsx"
 SUMMARY_OUTPUT_PATH = DATA_DIR / "raw_gz_summary.docx"
 DAILY_RAW_PATH = DATA_DIR / "survey_daily_raw.csv.gz"
 STEAM_RAW_PATH = DATA_DIR / "telemetry_steam_raw.csv.gz"

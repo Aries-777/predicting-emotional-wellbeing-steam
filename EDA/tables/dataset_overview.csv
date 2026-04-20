@@ -1,0 +1,17 @@
+column,dtype,broad_type,non_missing_count,missing_count,missing_pct,n_unique,codebook_sheet,codebook_variable_type,description
+pid,str,categorical/text,18804,0,0.0,1297,Time Use,,"participant identifier, consistent across all tables"
+survey_ts,str,categorical/text,18804,0,0.0,18750,,,Derived timestamp: survey submission time used as the anchor for 24h feature windows.
+affective_valence,float64,numeric,18415,389,2.07,101,Diary,,Description unavailable in codebook.
+life_sat,float64,numeric,18415,389,2.07,101,Diary,,Description unavailable in codebook.
+most_recent_game,str,categorical/text,14100,4704,25.02,2964,Diary,,Description unavailable in codebook.
+most_recent_game_plat,str,categorical/text,13255,5549,29.51,41,Diary,,Description unavailable in codebook.
+displaced_activity,str,categorical/text,13905,4899,26.05,4375,Diary,,Description unavailable in codebook.
+social_gaming_4,str,categorical/text,8596,10208,54.29,1,Diary,,Description unavailable in codebook.
+social_gaming_5,str,categorical/text,3279,15525,82.56,1,Diary,,Description unavailable in codebook.
+social_gaming_6,str,categorical/text,2846,15958,84.86,1,Diary,,Description unavailable in codebook.
+social_gaming_7,str,categorical/text,4202,14602,77.65,1,Diary,,Description unavailable in codebook.
+nintendo_minutes_24h,float64,numeric,596,18208,96.83,555,,,Derived feature: total Nintendo gaming minutes overlapping the 24h window before survey submission.
+nintendo_session_count_24h,float64,numeric,596,18208,96.83,14,,,Derived feature: number of Nintendo sessions overlapping the 24h window before survey submission.
+nintendo_unique_games_24h,float64,numeric,596,18208,96.83,5,,,Derived feature: number of unique Nintendo games played in the 24h window before survey submission.
+steam_minutes_24h,float64,numeric,7586,11218,59.66,893,,,Derived feature: total Steam gaming minutes in the 24h window before survey submission.
+steam_unique_games_24h,float64,numeric,7440,11364,60.43,8,,,Derived feature: number of unique Steam games played in the 24h window before survey submission.

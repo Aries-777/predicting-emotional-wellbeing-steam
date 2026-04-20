@@ -1,0 +1,4 @@
+table_name,rows_input,rows_output,rows_removed
+survey_daily,18829,18804,25
+telemetry_nintendo,756519,360832,395687
+telemetry_steam,1046613,1046613,0

@@ -1,0 +1,8 @@
+feature,variance,n_unique
+nintendo_unique_games_24h,0.2595538886695618,5
+steam_unique_games_24h,0.8563924037367723,8
+nintendo_session_count_24h,3.822669336190853,14
+affective_valence,507.91156122844,101
+life_sat,576.8899641783494,101
+nintendo_minutes_24h,10987.44845282509,555
+steam_minutes_24h,53954.85399359157,893

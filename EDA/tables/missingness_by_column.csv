@@ -1,0 +1,17 @@
+column,missing_count,missing_pct
+nintendo_session_count_24h,18208,96.83
+nintendo_unique_games_24h,18208,96.83
+nintendo_minutes_24h,18208,96.83
+social_gaming_6,15958,84.86
+social_gaming_5,15525,82.56
+social_gaming_7,14602,77.65
+steam_unique_games_24h,11364,60.43
+steam_minutes_24h,11218,59.66
+social_gaming_4,10208,54.29
+most_recent_game_plat,5549,29.51
+displaced_activity,4899,26.05
+most_recent_game,4704,25.02
+life_sat,389,2.07
+affective_valence,389,2.07
+survey_ts,0,0.0
+pid,0,0.0
