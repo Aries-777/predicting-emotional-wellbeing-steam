@@ -1,0 +1,3 @@
+Outliers for affective_valence are flagged using the 1.5 * IQR rule.
+This function only flags potential outliers and does not remove them automatically.
+Keep or remove decisions should be made using domain knowledge, measurement validity, and model sensitivity checks.

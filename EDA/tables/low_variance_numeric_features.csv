@@ -1,8 +1,8 @@
 feature,variance,n_unique
-nintendo_unique_games_24h,0.2595538886695618,5
-steam_unique_games_24h,0.8563924037367723,8
-nintendo_session_count_24h,3.822669336190853,14
-affective_valence,507.91156122844,101
-life_sat,576.8899641783494,101
-nintendo_minutes_24h,10987.44845282509,555
-steam_minutes_24h,53954.85399359157,893
+nintendo_unique_games_24h,0.2574580823110982,5
+steam_unique_games_24h,0.8965053356550645,9
+session_count_24h,0.9036869301159746,7
+nintendo_session_count_24h,3.83342359897488,14
+nintendo_minutes_24h,11114.2908811369,557
+max_session_length_24h,40332.43286530669,756
+steam_minutes_24h,53599.20544459507,890

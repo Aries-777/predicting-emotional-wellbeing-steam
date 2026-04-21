@@ -14,6 +14,7 @@ import seaborn as sns
 PROJECT_DIR = Path(__file__).resolve().parent
 RAW_DIR = PROJECT_DIR / "open-play-1.1.0" / "data" / "raw"
 CLEAN_DIR = PROJECT_DIR / "open-play-1.1.0" / "data" / "raw" / "clean"
+PROCESS_DIR = PROJECT_DIR / "open-play-1.1.0" / "data" / "process"
 
 SURVEY_DAILY_PATH = RAW_DIR / "survey_daily_raw.csv.gz"
 NINTENDO_PATH = RAW_DIR / "telemetry_nintendo_raw.csv.gz"
@@ -24,13 +25,30 @@ NINTENDO_CLEAN_PATH = CLEAN_DIR / "telemetry_nintendo_clean.csv.gz"
 STEAM_CLEAN_PATH = CLEAN_DIR / "telemetry_steam_clean.csv.gz"
 CLEANING_REPORT_PATH = CLEAN_DIR / "cleaning_report.csv"
 FINAL_DATASET_PATH = CLEAN_DIR / "modeling_dataset.csv.gz"
+PROCESS_SURVEY_ANCHOR_PATH = PROCESS_DIR / "survey_daily_with_anchor.csv.gz"
+PROCESS_STEAM_PLAYER_HOUR_PATH = PROCESS_DIR / "steam_player_hour.csv.gz"
+PROCESS_STEAM_24H_PATH = PROCESS_DIR / "steam_24h.csv.gz"
+PROCESS_STEAM_SESSION_24H_PATH = PROCESS_DIR / "steam_session_24h.csv.gz"
+PROCESS_STEAM_FEATURES_PATH = PROCESS_DIR / "steam_features_merged.csv.gz"
+PROCESS_NINTENDO_24H_PATH = PROCESS_DIR / "nintendo_24h.csv.gz"
+PROCESS_MODELING_MERGED_PATH = PROCESS_DIR / "modeling_dataset_merged_full.csv.gz"
+PROCESS_MODELING_SELECTED_PATH = PROCESS_DIR / "modeling_dataset_selected.csv.gz"
 CODEBOOK_PATH = PROJECT_DIR / "open-play-1.1.0" / "codebook.xlsx"
 
 EDA_DIR = PROJECT_DIR / "EDA"
 EDA_PLOTS_DIR = EDA_DIR / "plots"
+EDA_NUMERIC_PLOTS_DIR = EDA_PLOTS_DIR / "numeric_features"
+EDA_CATEGORICAL_PLOTS_DIR = EDA_PLOTS_DIR / "categorical_features"
 EDA_TABLES_DIR = EDA_DIR / "tables"
 EDA_EXCEL_PATH = EDA_DIR / "eda_results.xlsx"
 EDA_SUMMARY_DOCX_PATH = EDA_DIR / "eda_summary.docx"
+EDA_GENERAL_INFO_PATH = EDA_TABLES_DIR / "dataset_general_info.csv"
+EDA_NUMERIC_FEATURE_SUMMARY_PATH = EDA_TABLES_DIR / "numeric_feature_summary.csv"
+EDA_TARGET_OUTLIER_NOTE_PATH = EDA_TABLES_DIR / "target_outlier_note.txt"
+EDA_LEAKAGE_FLAGS_PATH = EDA_TABLES_DIR / "potential_leakage_flags.csv"
+EDA_PLATFORM_COVERAGE_PATH = EDA_TABLES_DIR / "platform_coverage_summary.csv"
+EDA_OTHER_TARGET_CORR_PATH = EDA_TABLES_DIR / "other_feature_target_correlation.csv"
+EDA_GAMING_TARGET_CORR_PATH = EDA_TABLES_DIR / "gaming_feature_target_correlation_by_coverage.csv"
 
 NINTENDO_NON_GAME_KEYWORDS = [
     "eshop",
@@ -57,11 +75,14 @@ class CleaningSummary:
 
 def ensure_output_dir() -> None:
     CLEAN_DIR.mkdir(parents=True, exist_ok=True)
+    PROCESS_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def ensure_eda_dirs() -> None:
     EDA_DIR.mkdir(parents=True, exist_ok=True)
     EDA_PLOTS_DIR.mkdir(parents=True, exist_ok=True)
+    EDA_NUMERIC_PLOTS_DIR.mkdir(parents=True, exist_ok=True)
+    EDA_CATEGORICAL_PLOTS_DIR.mkdir(parents=True, exist_ok=True)
     EDA_TABLES_DIR.mkdir(parents=True, exist_ok=True)
 
 
@@ -273,6 +294,26 @@ def save_clean_outputs(
     report_df.to_csv(CLEANING_REPORT_PATH, index=False)
 
 
+def save_process_outputs(
+    survey_anchor: pd.DataFrame,
+    steam_player_hour: pd.DataFrame,
+    steam_24h: pd.DataFrame,
+    steam_session_24h: pd.DataFrame,
+    steam_features: pd.DataFrame,
+    nintendo_24h: pd.DataFrame,
+    modeling_merged: pd.DataFrame,
+    modeling_selected: pd.DataFrame,
+) -> None:
+    survey_anchor.to_csv(PROCESS_SURVEY_ANCHOR_PATH, index=False, compression="gzip")
+    steam_player_hour.to_csv(PROCESS_STEAM_PLAYER_HOUR_PATH, index=False, compression="gzip")
+    steam_24h.to_csv(PROCESS_STEAM_24H_PATH, index=False, compression="gzip")
+    steam_session_24h.to_csv(PROCESS_STEAM_SESSION_24H_PATH, index=False, compression="gzip")
+    steam_features.to_csv(PROCESS_STEAM_FEATURES_PATH, index=False, compression="gzip")
+    nintendo_24h.to_csv(PROCESS_NINTENDO_24H_PATH, index=False, compression="gzip")
+    modeling_merged.to_csv(PROCESS_MODELING_MERGED_PATH, index=False, compression="gzip")
+    modeling_selected.to_csv(PROCESS_MODELING_SELECTED_PATH, index=False, compression="gzip")
+
+
 
 # ---------------------------------------------------------------------------
 # Stage 2 – Aggregation: gaming features in the 24 h window before each survey
@@ -321,6 +362,10 @@ def aggregate_steam_24h(steam: pd.DataFrame, survey: pd.DataFrame) -> pd.DataFra
     windowed = merged.loc[in_window].copy()
 
     active = windowed.loc[windowed["hourly_minutes_clean"] > 0].copy()
+    window_record_counts = (
+        windowed.groupby(["pid", "survey_ts"], as_index=False)
+        .agg(steam_window_record_count_24h=("hour_bucket", "size"))
+    )
 
     total_agg = (
         windowed.groupby(["pid", "survey_ts"], as_index=False)
@@ -334,9 +379,11 @@ def aggregate_steam_24h(steam: pd.DataFrame, survey: pd.DataFrame) -> pd.DataFra
 
     out = survey_keys.merge(total_agg, on=["pid", "survey_ts"], how="left")
     out = out.merge(active_agg, on=["pid", "survey_ts"], how="left")
+    out = out.merge(window_record_counts, on=["pid", "survey_ts"], how="left")
 
-    out["steam_minutes_24h"] = out["steam_minutes_24h"].fillna(0)
-    out["steam_unique_games_24h"] = out["steam_unique_games_24h"].fillna(0)
+    has_window_records = out["steam_window_record_count_24h"].notna()
+    out.loc[has_window_records & out["steam_unique_games_24h"].isna(), "steam_unique_games_24h"] = 0
+    out = out.drop(columns=["steam_window_record_count_24h"])
 
     return out
 
@@ -357,9 +404,26 @@ def aggregate_steam_sessions_24h(steam: pd.DataFrame, survey: pd.DataFrame) -> p
     survey_keys["survey_ts"] = pd.to_datetime(survey_keys["survey_ts"], utc=True)
 
     player_hour = build_steam_player_hour_table(steam)
+    player_hour_all = player_hour.copy()
 
     # Keep only active hours for session construction
     player_hour = player_hour.loc[player_hour["has_play"]].copy()
+
+    merged_all = survey_keys.merge(player_hour_all, on="pid", how="left")
+
+    window_end_all = merged_all["survey_ts"].dt.floor("h")
+    window_start_all = window_end_all - pd.Timedelta(hours=24)
+
+    in_window_all = (
+        (merged_all["hour_bucket"] >= window_start_all) &
+        (merged_all["hour_bucket"] < window_end_all)
+    )
+    windowed_all = merged_all.loc[in_window_all].copy()
+
+    window_record_counts = (
+        windowed_all.groupby(["pid", "survey_ts"], as_index=False)
+        .agg(steam_window_record_count_24h=("hour_bucket", "size"))
+    )
 
     merged = survey_keys.merge(player_hour, on="pid", how="left")
 
@@ -374,46 +438,47 @@ def aggregate_steam_sessions_24h(steam: pd.DataFrame, survey: pd.DataFrame) -> p
     windowed = merged.loc[in_window].copy()
 
     if windowed.empty:
-        out = survey_keys.copy()
-        out["session_count_24h"] = 0
-        out["max_session_length_24h"] = 0.0
-        return out
+        session_count = pd.DataFrame(columns=["pid", "survey_ts", "session_count_24h"])
+        max_session = pd.DataFrame(columns=["pid", "survey_ts", "max_session_length_24h"])
+    else:
+        windowed = windowed.sort_values(["pid", "survey_ts", "hour_bucket"]).copy()
 
-    windowed = windowed.sort_values(["pid", "survey_ts", "hour_bucket"]).copy()
+        gap_hours = (
+            windowed.groupby(["pid", "survey_ts"])["hour_bucket"]
+            .diff()
+            .dt.total_seconds()
+            .div(3600)
+        )
 
-    gap_hours = (
-        windowed.groupby(["pid", "survey_ts"])["hour_bucket"]
-        .diff()
-        .dt.total_seconds()
-        .div(3600)
-    )
+        windowed["new_session"] = gap_hours.isna() | (gap_hours > 1)
+        windowed["session_idx"] = (
+            windowed.groupby(["pid", "survey_ts"])["new_session"]
+            .cumsum()
+        )
 
-    windowed["new_session"] = gap_hours.isna() | (gap_hours > 1)
-    windowed["session_idx"] = (
-        windowed.groupby(["pid", "survey_ts"])["new_session"]
-        .cumsum()
-    )
+        session_count = (
+            windowed.groupby(["pid", "survey_ts"], as_index=False)
+            .agg(session_count_24h=("new_session", "sum"))
+        )
 
-    session_count = (
-        windowed.groupby(["pid", "survey_ts"], as_index=False)
-        .agg(session_count_24h=("new_session", "sum"))
-    )
+        session_lengths = (
+            windowed.groupby(["pid", "survey_ts", "session_idx"], as_index=False)
+            .agg(session_minutes=("total_minutes_hour", "sum"))
+        )
 
-    session_lengths = (
-        windowed.groupby(["pid", "survey_ts", "session_idx"], as_index=False)
-        .agg(session_minutes=("total_minutes_hour", "sum"))
-    )
-
-    max_session = (
-        session_lengths.groupby(["pid", "survey_ts"], as_index=False)
-        .agg(max_session_length_24h=("session_minutes", "max"))
-    )
+        max_session = (
+            session_lengths.groupby(["pid", "survey_ts"], as_index=False)
+            .agg(max_session_length_24h=("session_minutes", "max"))
+        )
 
     out = survey_keys.merge(session_count, on=["pid", "survey_ts"], how="left")
     out = out.merge(max_session, on=["pid", "survey_ts"], how="left")
+    out = out.merge(window_record_counts, on=["pid", "survey_ts"], how="left")
 
-    out["session_count_24h"] = out["session_count_24h"].fillna(0)
-    out["max_session_length_24h"] = out["max_session_length_24h"].fillna(0)
+    has_window_records = out["steam_window_record_count_24h"].notna()
+    out.loc[has_window_records & out["session_count_24h"].isna(), "session_count_24h"] = 0
+    out.loc[has_window_records & out["max_session_length_24h"].isna(), "max_session_length_24h"] = 0
+    out = out.drop(columns=["steam_window_record_count_24h"])
 
     return out
 
@@ -450,9 +515,9 @@ def aggregate_nintendo_24h(nintendo: pd.DataFrame, survey: pd.DataFrame) -> pd.D
 
     if windowed.empty:
         out = survey_keys.copy()
-        out["nintendo_minutes_24h"] = 0.0
-        out["nintendo_session_count_24h"] = 0
-        out["nintendo_unique_games_24h"] = 0
+        out["nintendo_minutes_24h"] = pd.NA
+        out["nintendo_session_count_24h"] = pd.NA
+        out["nintendo_unique_games_24h"] = pd.NA
         return out
 
     # Clip sessions to the fixed window boundary
@@ -479,9 +544,6 @@ def aggregate_nintendo_24h(nintendo: pd.DataFrame, survey: pd.DataFrame) -> pd.D
     )
 
     out = survey_keys.merge(agg, on=["pid", "survey_ts"], how="left")
-    out["nintendo_minutes_24h"] = out["nintendo_minutes_24h"].fillna(0.0)
-    out["nintendo_session_count_24h"] = out["nintendo_session_count_24h"].fillna(0)
-    out["nintendo_unique_games_24h"] = out["nintendo_unique_games_24h"].fillna(0)
 
     return out
 
@@ -509,12 +571,6 @@ def merge_final_dataset(
     final = survey.merge(steam_agg, on=["pid", "survey_ts"], how="left")
     final = final.merge(nintendo_agg, on=["pid", "survey_ts"], how="left")
 
-    gaming_cols = [
-        col for col in final.columns
-        if col.startswith("steam_") or col.startswith("nintendo_")
-    ]
-    final[gaming_cols] = final[gaming_cols].fillna(0)
-
     return final
 
 
@@ -535,10 +591,16 @@ def select_modeling_columns(final: pd.DataFrame) -> pd.DataFrame:
         for column_name in final.columns
         if column_name.startswith("social_gaming_")
     )
+    steam_session_cols = [
+        "session_count_24h",
+        "max_session_length_24h",
+    ]
     aggregated_gaming_cols = sorted(
         column_name
         for column_name in final.columns
-        if column_name.startswith("steam_") or column_name.startswith("nintendo_")
+        if column_name.startswith("steam_")
+        or column_name.startswith("nintendo_")
+        or column_name in steam_session_cols
     )
 
     selected_cols = [
@@ -551,126 +613,67 @@ def select_modeling_columns(final: pd.DataFrame) -> pd.DataFrame:
     out = out.sort_values(["pid", "survey_ts"]).reset_index(drop=True)
     return out
 
-
 # ---------------------------------------------------------------------------
 # Stage 4 – EDA outputs based on checklist (excluding Data Source section)
 # ---------------------------------------------------------------------------
+def summarize_dataset_structure(
+    modeling_df: pd.DataFrame,
+) -> dict[str, object]:
+    numeric_cols = [
+        column_name
+        for column_name in modeling_df.columns
+        if pd.api.types.is_numeric_dtype(modeling_df[column_name])
+    ]
+    categorical_cols = [column_name for column_name in modeling_df.columns if column_name not in numeric_cols]
+    total_cols = len(modeling_df.columns) or 1
 
-'''
-def load_codebook_lookup(codebook_path: Path) -> dict[str, dict[str, str]]:
-    if not codebook_path.exists():
-        return {}
-
-    lookup: dict[str, dict[str, str]] = {}
-    workbook = pd.ExcelFile(codebook_path)
-    for sheet_name in workbook.sheet_names:
-        if sheet_name == "Meta-info":
-            continue
-
-        sheet_df = pd.read_excel(codebook_path, sheet_name=sheet_name)
-        if "Name" not in sheet_df.columns:
-            continue
-
-        for row in sheet_df.itertuples(index=False):
-            variable_name = str(getattr(row, "Name", "")).strip()
-            if not variable_name or variable_name.lower() == "nan":
-                continue
-
-            notes = str(getattr(row, "Notes", "")).strip()
-            variable_type = str(getattr(row, "Variable_Type", getattr(row, "Variable Type", ""))).strip()
-            stem = str(getattr(row, "Survey_Stem_text", getattr(row, "Survey Stem text", ""))).strip()
-
-            description = notes if notes and notes.lower() != "nan" else stem
-            if not description or description.lower() == "nan":
-                description = "Description unavailable in codebook."
-
-            lookup[variable_name] = {
-                "codebook_sheet": sheet_name,
-                "codebook_type": variable_type if variable_type and variable_type.lower() != "nan" else "",
-                "description": description,
-            }
-    return lookup
-
-
-def build_dataset_overview_table(modeling_df: pd.DataFrame, codebook_lookup: dict[str, dict[str, str]]) -> pd.DataFrame:
-    derived_descriptions = {
-        "steam_minutes_24h": "Derived feature: total Steam gaming minutes in the 24h window before survey submission.",
-        "steam_unique_games_24h": "Derived feature: number of unique Steam games played in the 24h window before survey submission.",
-        "nintendo_minutes_24h": "Derived feature: total Nintendo gaming minutes overlapping the 24h window before survey submission.",
-        "nintendo_session_count_24h": "Derived feature: number of Nintendo sessions overlapping the 24h window before survey submission.",
-        "nintendo_unique_games_24h": "Derived feature: number of unique Nintendo games played in the 24h window before survey submission.",
-        "survey_ts": "Derived timestamp: survey submission time used as the anchor for 24h feature windows.",
-    }
-
-    overview_rows: list[dict[str, object]] = []
-    for column_name in modeling_df.columns:
-        series = modeling_df[column_name]
-        dtype_name = str(series.dtype)
-
-        if pd.api.types.is_numeric_dtype(series):
-            broad_type = "numeric"
-        elif pd.api.types.is_datetime64_any_dtype(series):
-            broad_type = "datetime"
-        elif pd.api.types.is_string_dtype(series) or dtype_name == "object":
-            broad_type = "categorical/text"
-        else:
-            broad_type = "other"
-
-        codebook_info = codebook_lookup.get(column_name, {})
-        description = codebook_info.get("description") or derived_descriptions.get(
-            column_name,
-            "No direct codebook definition found for this column.",
-        )
-
-        overview_rows.append(
-            {
-                "column": column_name,
-                "dtype": dtype_name,
-                "broad_type": broad_type,
-                "non_missing_count": int(series.notna().sum()),
-                "missing_count": int(series.isna().sum()),
-                "missing_pct": round(float(series.isna().mean() * 100), 2),
-                "n_unique": int(series.nunique(dropna=True)),
-                "codebook_sheet": codebook_info.get("codebook_sheet", ""),
-                "codebook_variable_type": codebook_info.get("codebook_type", ""),
-                "description": description,
-            }
-        )
-
-    return pd.DataFrame(overview_rows)
-
-
-def build_missingness_table(modeling_df: pd.DataFrame) -> pd.DataFrame:
-    missing_df = pd.DataFrame(
+    dtype_per_column = pd.DataFrame(
         {
             "column": modeling_df.columns,
-            "missing_count": modeling_df.isna().sum().values,
-            "missing_pct": (modeling_df.isna().mean().values * 100).round(2),
+            "dtype": [str(modeling_df[column_name].dtype) for column_name in modeling_df.columns],
         }
     )
-    return missing_df.sort_values("missing_pct", ascending=False).reset_index(drop=True)
+
+    column_type_split = pd.DataFrame(
+        [
+            {
+                "column_group": "numeric",
+                "n_columns": int(len(numeric_cols)),
+                "pct_columns": round(len(numeric_cols) / total_cols * 100, 2),
+                "columns": ", ".join(numeric_cols),
+            },
+            {
+                "column_group": "categorical_or_other",
+                "n_columns": int(len(categorical_cols)),
+                "pct_columns": round(len(categorical_cols) / total_cols * 100, 2),
+                "columns": ", ".join(categorical_cols),
+            },
+        ]
+    )
+
+    return {
+        "n_rows": int(len(modeling_df)),
+        "n_columns": int(modeling_df.shape[1]),
+        "dtype_per_column": dtype_per_column,
+        "column_type_split": column_type_split,
+    }
 
 
-def save_missingness_heatmap(modeling_df: pd.DataFrame) -> Path:
-    heatmap_df = modeling_df.copy()
-    if len(heatmap_df) > 3000:
-        heatmap_df = heatmap_df.sample(n=3000, random_state=42)
-
-    fig, ax = plt.subplots(figsize=(12, 6))
-    sns.heatmap(heatmap_df.isna(), cbar=False, yticklabels=False, cmap="viridis", ax=ax)
-    ax.set_title("Missingness Heatmap (sampled rows if dataset is large)")
-    ax.set_xlabel("Columns")
-    ax.set_ylabel("Rows")
-    fig.tight_layout()
-
-    out_path = EDA_PLOTS_DIR / "missingness_heatmap.png"
-    fig.savefig(out_path, dpi=150)
-    plt.close(fig)
-    return out_path
-
-
-def target_diagnostics(modeling_df: pd.DataFrame, target_col: str = "affective_valence") -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, Path, Path, Path]:
+def target_diagnostics(
+    modeling_df: pd.DataFrame,
+    target_col: str = "affective_valence",
+) -> tuple[pd.DataFrame, pd.DataFrame, Path, Path]:
     target = modeling_df[target_col].dropna().astype(float)
+
+    if target.empty:
+        empty_summary = pd.DataFrame(
+            [{"metric": "target", "value": target_col}, {"metric": "rows_non_missing", "value": 0}]
+        )
+        empty_outliers = pd.DataFrame(columns=["pid", "survey_ts", target_col])
+
+        hist_path = EDA_PLOTS_DIR / f"{target_col}_histogram.png"
+        box_path = EDA_PLOTS_DIR / f"{target_col}_boxplot.png"
+        return empty_summary, empty_outliers, hist_path, box_path
 
     q1 = target.quantile(0.25)
     q3 = target.quantile(0.75)
@@ -702,170 +705,379 @@ def target_diagnostics(modeling_df: pd.DataFrame, target_col: str = "affective_v
         columns=["metric", "value"],
     )
 
-    bands = pd.cut(
-        target,
-        bins=[-0.001, 20, 40, 60, 80, 100],
-        labels=["very_low", "low", "mid", "high", "very_high"],
-        include_lowest=True,
-    )
-    class_dist = bands.value_counts(dropna=False).rename_axis("affective_valence_band").reset_index(name="count")
-
     outlier_rows = modeling_df.loc[outlier_mask, ["pid", "survey_ts", target_col]].copy()
 
-    hist_path = EDA_PLOTS_DIR / "affective_valence_histogram.png"
+    hist_path = EDA_PLOTS_DIR / f"{target_col}_histogram.png"
     fig, ax = plt.subplots(figsize=(8, 5))
     ax.hist(target, bins=20, color="#4C78A8", edgecolor="white")
-    ax.set_title("Affective Valence Distribution")
-    ax.set_xlabel("affective_valence")
+    ax.set_title(f"{target_col} Distribution")
+    ax.set_xlabel(target_col)
     ax.set_ylabel("Count")
     fig.tight_layout()
     fig.savefig(hist_path, dpi=150)
     plt.close(fig)
 
-    box_path = EDA_PLOTS_DIR / "affective_valence_boxplot.png"
+    box_path = EDA_PLOTS_DIR / f"{target_col}_boxplot.png"
     fig, ax = plt.subplots(figsize=(8, 2.5))
     ax.boxplot(target, vert=False)
-    ax.set_title("Affective Valence Boxplot")
-    ax.set_xlabel("affective_valence")
+    ax.set_title(f"{target_col} Boxplot")
+    ax.set_xlabel(target_col)
     fig.tight_layout()
     fig.savefig(box_path, dpi=150)
     plt.close(fig)
 
-    band_plot_path = EDA_PLOTS_DIR / "affective_valence_band_distribution.png"
-    fig, ax = plt.subplots(figsize=(8, 5))
-    class_dist.set_index("affective_valence_band")["count"].plot(kind="bar", ax=ax, color="#59A14F")
-    ax.set_title("Affective Valence Class Distribution")
-    ax.set_xlabel("Band")
-    ax.set_ylabel("Count")
-    ax.tick_params(axis="x", rotation=30)
-    fig.tight_layout()
-    fig.savefig(band_plot_path, dpi=150)
-    plt.close(fig)
-
-    return summary, class_dist, outlier_rows, hist_path, box_path, band_plot_path
+    return summary, outlier_rows, hist_path, box_path
 
 
-def categorical_frequency_tables(modeling_df: pd.DataFrame) -> tuple[pd.DataFrame, list[Path]]:
+def write_target_outlier_note(target_col: str = "affective_valence") -> None:
+    note = (
+        f"Outliers for {target_col} are flagged using the 1.5 * IQR rule.\n"
+        "This function only flags potential outliers and does not remove them automatically.\n"
+        "Keep or remove decisions should be made using domain knowledge, measurement validity, and model sensitivity checks.\n"
+    )
+    EDA_TARGET_OUTLIER_NOTE_PATH.write_text(note, encoding="utf-8")
+
+
+def categorical_frequency_tables(modeling_df: pd.DataFrame, max_plot_categories: int = 15) -> tuple[pd.DataFrame, list[Path]]:
     categorical_cols = [
-        col
-        for col in modeling_df.columns
-        if modeling_df[col].dtype == "object" or str(modeling_df[col].dtype).startswith("string")
+        column_name
+        for column_name in modeling_df.columns
+        if not pd.api.types.is_numeric_dtype(modeling_df[column_name])
     ]
 
     frequency_tables: list[pd.DataFrame] = []
     plot_paths: list[Path] = []
 
-    for col in categorical_cols:
-        counts = modeling_df[col].fillna("<missing>").astype(str).value_counts(dropna=False)
+    for column_name in categorical_cols:
+        counts = modeling_df[column_name].fillna("<missing>").astype(str).value_counts(dropna=False)
         freq = counts.rename_axis("category").reset_index(name="count")
-        freq.insert(0, "column", col)
+        freq.insert(0, "column", column_name)
+        freq["pct"] = (freq["count"] / max(len(modeling_df), 1) * 100).round(2)
+        freq["is_rare_under_1pct"] = freq["pct"] < 1.0
         frequency_tables.append(freq)
 
-        # Plot only low-cardinality columns so figures remain interpretable.
-        if 1 < len(counts) <= 12:
+        if 1 < len(counts) <= max_plot_categories:
             fig, ax = plt.subplots(figsize=(9, 4.5))
             counts.plot(kind="bar", ax=ax, color="#F28E2B")
-            ax.set_title(f"{col} Frequency")
-            ax.set_xlabel(col)
+            ax.set_title(f"{column_name} Frequency")
+            ax.set_xlabel(column_name)
             ax.set_ylabel("Count")
             ax.tick_params(axis="x", rotation=35)
             fig.tight_layout()
-            plot_path = EDA_PLOTS_DIR / f"categorical_{col}_frequency.png"
+            plot_path = EDA_CATEGORICAL_PLOTS_DIR / f"categorical_{column_name}_frequency.png"
             fig.savefig(plot_path, dpi=150)
             plt.close(fig)
             plot_paths.append(plot_path)
 
     if not frequency_tables:
-        return pd.DataFrame(columns=["column", "category", "count"]), plot_paths
+        return pd.DataFrame(columns=["column", "category", "count", "pct", "is_rare_under_1pct"]), plot_paths
 
     return pd.concat(frequency_tables, ignore_index=True), plot_paths
 
 
-def correlation_outputs(modeling_df: pd.DataFrame, target_col: str = "affective_valence") -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, Path]:
-    numeric_df = modeling_df.select_dtypes(include=["number"]).copy()
-    corr_matrix = numeric_df.corr(numeric_only=True)
+def build_missingness_table(modeling_df: pd.DataFrame) -> pd.DataFrame:
+    missing_df = pd.DataFrame(
+        {
+            "column": modeling_df.columns,
+            "missing_count": modeling_df.isna().sum().values,
+            "missing_pct": (modeling_df.isna().mean().values * 100).round(2),
+        }
+    )
+    return missing_df.sort_values("missing_pct", ascending=False).reset_index(drop=True)
 
-    # High-correlation pairs for multicollinearity scan.
+
+def save_numeric_feature_histograms(modeling_df: pd.DataFrame, bins: int = 30) -> list[Path]:
+    numeric_df = modeling_df.select_dtypes(include=["number"]).copy()
+    plot_paths: list[Path] = []
+
+    for column_name in numeric_df.columns:
+        series = numeric_df[column_name].dropna()
+        if series.empty:
+            continue
+
+        fig, ax = plt.subplots(figsize=(8, 5))
+        ax.hist(series, bins=bins, color="#4C78A8", edgecolor="white")
+        ax.set_title(f"{column_name} Distribution")
+        ax.set_xlabel(column_name)
+        ax.set_ylabel("Count")
+        fig.tight_layout()
+
+        plot_path = EDA_NUMERIC_PLOTS_DIR / f"numeric_{column_name}_histogram.png"
+        fig.savefig(plot_path, dpi=150)
+        plt.close(fig)
+        plot_paths.append(plot_path)
+
+    return plot_paths
+
+
+def get_platform_feature_columns(modeling_df: pd.DataFrame) -> tuple[list[str], list[str]]:
+    steam_feature_cols = sorted(
+        column_name
+        for column_name in modeling_df.columns
+        if column_name.startswith("steam_") or column_name in {"session_count_24h", "max_session_length_24h"}
+    )
+    nintendo_feature_cols = sorted(
+        column_name
+        for column_name in modeling_df.columns
+        if column_name.startswith("nintendo_")
+    )
+    return steam_feature_cols, nintendo_feature_cols
+
+
+def build_platform_coverage_table(modeling_df: pd.DataFrame) -> pd.DataFrame:
+    steam_feature_cols, nintendo_feature_cols = get_platform_feature_columns(modeling_df)
+
+    if steam_feature_cols:
+        has_steam_coverage = modeling_df[steam_feature_cols].notna().any(axis=1)
+    else:
+        has_steam_coverage = pd.Series(False, index=modeling_df.index)
+
+    if nintendo_feature_cols:
+        has_nintendo_coverage = modeling_df[nintendo_feature_cols].notna().any(axis=1)
+    else:
+        has_nintendo_coverage = pd.Series(False, index=modeling_df.index)
+
+    total_rows = max(len(modeling_df), 1)
+    coverage_rows = [
+        {
+            "coverage_group": "steam",
+            "covered_rows": int(has_steam_coverage.sum()),
+            "uncovered_rows": int((~has_steam_coverage).sum()),
+            "coverage_pct": round(float(has_steam_coverage.mean() * 100), 2),
+        },
+        {
+            "coverage_group": "nintendo",
+            "covered_rows": int(has_nintendo_coverage.sum()),
+            "uncovered_rows": int((~has_nintendo_coverage).sum()),
+            "coverage_pct": round(float(has_nintendo_coverage.mean() * 100), 2),
+        },
+        {
+            "coverage_group": "both",
+            "covered_rows": int((has_steam_coverage & has_nintendo_coverage).sum()),
+            "uncovered_rows": int(total_rows - (has_steam_coverage & has_nintendo_coverage).sum()),
+            "coverage_pct": round(float((has_steam_coverage & has_nintendo_coverage).mean() * 100), 2),
+        },
+    ]
+    return pd.DataFrame(coverage_rows)
+
+
+def build_feature_target_correlation_table(
+    modeling_df: pd.DataFrame,
+    feature_cols: list[str],
+    target_col: str,
+    coverage_group: str,
+) -> pd.DataFrame:
+    rows: list[dict[str, object]] = []
+
+    for feature_name in feature_cols:
+        if feature_name not in modeling_df.columns:
+            continue
+        if not pd.api.types.is_numeric_dtype(modeling_df[feature_name]):
+            continue
+
+        pair_df = modeling_df[[feature_name, target_col]].dropna()
+        if pair_df.empty or pair_df[feature_name].nunique(dropna=True) < 2 or pair_df[target_col].nunique(dropna=True) < 2:
+            corr_value = pd.NA
+            abs_corr_value = pd.NA
+        else:
+            corr_raw = pair_df[feature_name].corr(pair_df[target_col])
+            corr_value = round(float(corr_raw), 4) if pd.notna(corr_raw) else pd.NA
+            abs_corr_value = round(float(abs(corr_raw)), 4) if pd.notna(corr_raw) else pd.NA
+
+        rows.append(
+            {
+                "coverage_group": coverage_group,
+                "feature": feature_name,
+                "n_complete_cases": int(len(pair_df)),
+                "corr_with_target": corr_value,
+                "abs_corr_with_target": abs_corr_value,
+            }
+        )
+
+    return pd.DataFrame(rows)
+
+
+def other_feature_target_correlations(
+    modeling_df: pd.DataFrame,
+    target_col: str = "affective_valence",
+) -> pd.DataFrame:
+    steam_feature_cols, nintendo_feature_cols = get_platform_feature_columns(modeling_df)
+    excluded_cols = {"pid", "survey_ts", target_col, *steam_feature_cols, *nintendo_feature_cols}
+    other_feature_cols = [
+        column_name
+        for column_name in modeling_df.columns
+        if column_name not in excluded_cols and pd.api.types.is_numeric_dtype(modeling_df[column_name])
+    ]
+
+    out = build_feature_target_correlation_table(
+        modeling_df=modeling_df,
+        feature_cols=other_feature_cols,
+        target_col=target_col,
+        coverage_group="all_rows",
+    )
+    return out.drop(columns=["coverage_group"], errors="ignore")
+
+
+def gaming_feature_correlation_outputs(
+    modeling_df: pd.DataFrame,
+    target_col: str = "affective_valence",
+    high_corr_threshold: float = 0.8,
+    leakage_threshold: float = 0.9,
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, Path]:
+    steam_feature_cols, nintendo_feature_cols = get_platform_feature_columns(modeling_df)
+    gaming_feature_cols = [
+        column_name
+        for column_name in sorted(set(steam_feature_cols + nintendo_feature_cols))
+        if pd.api.types.is_numeric_dtype(modeling_df[column_name])
+    ]
+
+    if not gaming_feature_cols:
+        empty = pd.DataFrame()
+        return empty, empty, empty, empty, EDA_PLOTS_DIR / "correlation_heatmap_numeric.png"
+
+    has_steam_coverage = modeling_df[steam_feature_cols].notna().any(axis=1) if steam_feature_cols else pd.Series(False, index=modeling_df.index)
+    has_nintendo_coverage = modeling_df[nintendo_feature_cols].notna().any(axis=1) if nintendo_feature_cols else pd.Series(False, index=modeling_df.index)
+
+    correlation_frames = []
+    if steam_feature_cols:
+        correlation_frames.append(
+            build_feature_target_correlation_table(
+                modeling_df.loc[has_steam_coverage],
+                steam_feature_cols,
+                target_col,
+                "steam_covered",
+            )
+        )
+    if nintendo_feature_cols:
+        correlation_frames.append(
+            build_feature_target_correlation_table(
+                modeling_df.loc[has_nintendo_coverage],
+                nintendo_feature_cols,
+                target_col,
+                "nintendo_covered",
+            )
+        )
+    gaming_target_corr = (
+        pd.concat(correlation_frames, ignore_index=True)
+        if correlation_frames
+        else pd.DataFrame(columns=["coverage_group", "feature", "n_complete_cases", "corr_with_target", "abs_corr_with_target"])
+    )
+
+    gaming_numeric_df = modeling_df[gaming_feature_cols].copy()
+    corr_matrix = gaming_numeric_df.corr(numeric_only=True)
+
     high_pairs: list[dict[str, object]] = []
     corr_cols = list(corr_matrix.columns)
-    for i in range(len(corr_cols)):
-        for j in range(i + 1, len(corr_cols)):
-            corr_value = corr_matrix.iloc[i, j]
-            if pd.notna(corr_value) and abs(corr_value) >= 0.8:
+    for idx_a in range(len(corr_cols)):
+        for idx_b in range(idx_a + 1, len(corr_cols)):
+            corr_value = corr_matrix.iloc[idx_a, idx_b]
+            if pd.notna(corr_value) and abs(corr_value) >= high_corr_threshold:
                 high_pairs.append(
                     {
-                        "feature_a": corr_cols[i],
-                        "feature_b": corr_cols[j],
+                        "feature_a": corr_cols[idx_a],
+                        "feature_b": corr_cols[idx_b],
                         "corr": round(float(corr_value), 4),
                         "abs_corr": round(float(abs(corr_value)), 4),
                     }
                 )
-    high_corr_pairs = pd.DataFrame(high_pairs).sort_values("abs_corr", ascending=False) if high_pairs else pd.DataFrame(columns=["feature_a", "feature_b", "corr", "abs_corr"])
+    high_corr_pairs = (
+        pd.DataFrame(high_pairs).sort_values("abs_corr", ascending=False)
+        if high_pairs
+        else pd.DataFrame(columns=["feature_a", "feature_b", "corr", "abs_corr"])
+    )
 
-    target_corr = pd.DataFrame(columns=["feature", "corr_with_target", "abs_corr_with_target"])
-    if target_col in corr_matrix.columns:
-        target_series = corr_matrix[target_col].drop(index=[target_col], errors="ignore")
-        target_corr = (
-            target_series.rename_axis("feature")
-            .reset_index(name="corr_with_target")
-            .assign(abs_corr_with_target=lambda d: d["corr_with_target"].abs())
-            .sort_values("abs_corr_with_target", ascending=False)
-        )
-
-    # Simple low-variance table for numeric features.
     variance_df = pd.DataFrame(
         {
-            "feature": numeric_df.columns,
-            "variance": [float(numeric_df[col].var(skipna=True)) for col in numeric_df.columns],
-            "n_unique": [int(numeric_df[col].nunique(dropna=True)) for col in numeric_df.columns],
+            "feature": gaming_numeric_df.columns,
+            "variance": [float(gaming_numeric_df[column_name].var(skipna=True)) for column_name in gaming_numeric_df.columns],
+            "n_unique": [int(gaming_numeric_df[column_name].nunique(dropna=True)) for column_name in gaming_numeric_df.columns],
         }
     )
     low_variance = variance_df.sort_values("variance").reset_index(drop=True)
 
+    leakage_flags = gaming_target_corr.loc[
+        gaming_target_corr["abs_corr_with_target"].notna() &
+        (gaming_target_corr["abs_corr_with_target"] >= leakage_threshold),
+        ["coverage_group", "feature", "corr_with_target", "abs_corr_with_target"],
+    ].copy()
+    if not leakage_flags.empty:
+        leakage_flags["reason"] = (
+            f"High absolute correlation with {target_col}; review for potential leakage or post-outcome information."
+        )
+    else:
+        leakage_flags = pd.DataFrame(columns=["coverage_group", "feature", "corr_with_target", "abs_corr_with_target", "reason"])
+
     fig, ax = plt.subplots(figsize=(10, 8))
     sns.heatmap(corr_matrix, cmap="coolwarm", vmin=-1, vmax=1, center=0, square=True, ax=ax)
-    ax.set_title("Numeric Feature Correlation Heatmap")
+    ax.set_title("Gaming Feature Correlation Heatmap")
     fig.tight_layout()
     heatmap_path = EDA_PLOTS_DIR / "correlation_heatmap_numeric.png"
     fig.savefig(heatmap_path, dpi=150)
     plt.close(fig)
 
-    return corr_matrix, high_corr_pairs, target_corr, low_variance, heatmap_path
+    return gaming_target_corr, high_corr_pairs, low_variance, leakage_flags, heatmap_path
+
+
+def save_missingness_heatmap(modeling_df: pd.DataFrame) -> Path:
+    heatmap_df = modeling_df.copy()
+    if len(heatmap_df) > 3000:
+        heatmap_df = heatmap_df.sample(n=3000, random_state=42)
+
+    fig, ax = plt.subplots(figsize=(12, 6))
+    sns.heatmap(heatmap_df.isna(), cbar=False, yticklabels=False, cmap="viridis", ax=ax)
+    ax.set_title("Missingness Heatmap (sampled rows if dataset is large)")
+    ax.set_xlabel("Columns")
+    ax.set_ylabel("Rows")
+    fig.tight_layout()
+
+    out_path = EDA_PLOTS_DIR / "missingness_heatmap.png"
+    fig.savefig(out_path, dpi=150)
+    plt.close(fig)
+    return out_path
 
 
 def save_eda_tables(
+    general_info_df: pd.DataFrame,
     overview_df: pd.DataFrame,
+    numeric_summary_df: pd.DataFrame,
     missingness_df: pd.DataFrame,
+    platform_coverage_df: pd.DataFrame,
     target_summary_df: pd.DataFrame,
-    target_class_df: pd.DataFrame,
     outlier_rows_df: pd.DataFrame,
     categorical_freq_df: pd.DataFrame,
-    corr_matrix_df: pd.DataFrame,
+    other_target_corr_df: pd.DataFrame,
+    gaming_target_corr_df: pd.DataFrame,
     high_corr_pairs_df: pd.DataFrame,
-    target_corr_df: pd.DataFrame,
     low_variance_df: pd.DataFrame,
+    leakage_flags_df: pd.DataFrame,
 ) -> None:
+    general_info_df.to_csv(EDA_GENERAL_INFO_PATH, index=False)
     overview_df.to_csv(EDA_TABLES_DIR / "dataset_overview.csv", index=False)
+    numeric_summary_df.to_csv(EDA_NUMERIC_FEATURE_SUMMARY_PATH, index=False)
     missingness_df.to_csv(EDA_TABLES_DIR / "missingness_by_column.csv", index=False)
+    platform_coverage_df.to_csv(EDA_PLATFORM_COVERAGE_PATH, index=False)
     target_summary_df.to_csv(EDA_TABLES_DIR / "target_numeric_summary.csv", index=False)
-    target_class_df.to_csv(EDA_TABLES_DIR / "target_class_distribution.csv", index=False)
     outlier_rows_df.to_csv(EDA_TABLES_DIR / "target_iqr_outlier_rows.csv", index=False)
     categorical_freq_df.to_csv(EDA_TABLES_DIR / "categorical_frequency_tables.csv", index=False)
-    corr_matrix_df.to_csv(EDA_TABLES_DIR / "correlation_matrix_numeric.csv")
+    other_target_corr_df.to_csv(EDA_OTHER_TARGET_CORR_PATH, index=False)
+    gaming_target_corr_df.to_csv(EDA_GAMING_TARGET_CORR_PATH, index=False)
     high_corr_pairs_df.to_csv(EDA_TABLES_DIR / "high_correlation_pairs.csv", index=False)
-    target_corr_df.to_csv(EDA_TABLES_DIR / "feature_target_correlation.csv", index=False)
     low_variance_df.to_csv(EDA_TABLES_DIR / "low_variance_numeric_features.csv", index=False)
+    leakage_flags_df.to_csv(EDA_LEAKAGE_FLAGS_PATH, index=False)
 
     with pd.ExcelWriter(EDA_EXCEL_PATH, engine="openpyxl") as writer:
+        general_info_df.to_excel(writer, sheet_name="general_info", index=False)
         overview_df.to_excel(writer, sheet_name="dataset_overview", index=False)
+        numeric_summary_df.to_excel(writer, sheet_name="numeric_summary", index=False)
         missingness_df.to_excel(writer, sheet_name="missingness", index=False)
+        platform_coverage_df.to_excel(writer, sheet_name="platform_coverage", index=False)
         target_summary_df.to_excel(writer, sheet_name="target_summary", index=False)
-        target_class_df.to_excel(writer, sheet_name="target_bands", index=False)
         categorical_freq_df.to_excel(writer, sheet_name="categorical_freq", index=False)
-        corr_matrix_df.to_excel(writer, sheet_name="corr_matrix")
+        other_target_corr_df.to_excel(writer, sheet_name="other_target_corr", index=False)
+        gaming_target_corr_df.to_excel(writer, sheet_name="gaming_target_corr", index=False)
         high_corr_pairs_df.to_excel(writer, sheet_name="high_corr_pairs", index=False)
-        target_corr_df.to_excel(writer, sheet_name="target_corr", index=False)
         low_variance_df.to_excel(writer, sheet_name="low_variance", index=False)
+        leakage_flags_df.to_excel(writer, sheet_name="leakage_flags", index=False)
 
 
 def _add_small_table(document: Document, title: str, df: pd.DataFrame, max_rows: int = 12) -> None:
@@ -877,48 +1089,50 @@ def _add_small_table(document: Document, title: str, df: pd.DataFrame, max_rows:
     subset = df.head(max_rows)
     table = document.add_table(rows=1, cols=len(subset.columns))
     table.style = "Table Grid"
-    for i, col in enumerate(subset.columns):
-        table.rows[0].cells[i].text = str(col)
+    for idx, column_name in enumerate(subset.columns):
+        table.rows[0].cells[idx].text = str(column_name)
     for _, row in subset.iterrows():
         cells = table.add_row().cells
-        for i, value in enumerate(row):
-            cells[i].text = "" if pd.isna(value) else str(value)
+        for idx, value in enumerate(row):
+            cells[idx].text = "" if pd.isna(value) else str(value)
 
 
 def save_eda_summary_doc(
     modeling_df: pd.DataFrame,
+    general_info_df: pd.DataFrame,
     overview_df: pd.DataFrame,
     missingness_df: pd.DataFrame,
+    platform_coverage_df: pd.DataFrame,
     target_summary_df: pd.DataFrame,
+    other_target_corr_df: pd.DataFrame,
+    gaming_target_corr_df: pd.DataFrame,
     high_corr_pairs_df: pd.DataFrame,
-    target_corr_df: pd.DataFrame,
+    leakage_flags_df: pd.DataFrame,
     low_variance_df: pd.DataFrame,
     key_plot_paths: list[Path],
 ) -> None:
     document = Document()
     document.add_heading("EDA Summary For modeling_dataset", level=0)
-    document.add_paragraph("Checklist scope: Dataset Overview, Target Diagnostics, Missing Data, Correlation Analysis, and Feature Selection/Engineering checks. Data Source section intentionally excluded.")
+    document.add_paragraph(
+        "Scope: general information, target diagnostics, numerical and categorical feature distributions, missing data, multicollinearity, and leakage screening."
+    )
     document.add_paragraph(f"Rows: {len(modeling_df):,} | Columns: {modeling_df.shape[1]}")
 
-    numeric_cols = [col for col in modeling_df.columns if pd.api.types.is_numeric_dtype(modeling_df[col])]
-    categorical_cols = [col for col in modeling_df.columns if not pd.api.types.is_numeric_dtype(modeling_df[col])]
-    total_cols = len(modeling_df.columns) if len(modeling_df.columns) else 1
-    document.add_paragraph(
-        f"Column split: {len(numeric_cols)} numeric ({len(numeric_cols)/total_cols*100:.1f}%), "
-        f"{len(categorical_cols)} non-numeric ({len(categorical_cols)/total_cols*100:.1f}%)."
-    )
-
-    _add_small_table(document, "Dataset Overview (top columns)", overview_df)
-    _add_small_table(document, "Highest Missingness Columns", missingness_df[["column", "missing_count", "missing_pct"]])
+    _add_small_table(document, "General Information", general_info_df)
+    _add_small_table(document, "Dataset Overview", overview_df)
+    _add_small_table(document, "Highest Missingness Columns", missingness_df)
+    _add_small_table(document, "Platform Coverage", platform_coverage_df)
     _add_small_table(document, "Target Numeric Summary", target_summary_df)
-    _add_small_table(document, "Highest Feature-Target Correlations", target_corr_df)
-    _add_small_table(document, "High Multicollinearity Pairs (|r| >= 0.8)", high_corr_pairs_df)
+    _add_small_table(document, "Other Feature-Target Correlations", other_target_corr_df)
+    _add_small_table(document, "Gaming Feature-Target Correlations", gaming_target_corr_df)
+    _add_small_table(document, "Potential Leakage Flags", leakage_flags_df)
+    _add_small_table(document, "High Multicollinearity Pairs", high_corr_pairs_df)
     _add_small_table(document, "Low-Variance Numeric Features", low_variance_df)
 
     document.add_heading("Interpretation Notes", level=2)
-    document.add_paragraph("Outliers are identified using IQR and retained for review unless domain reasoning supports removal.")
-    document.add_paragraph("Missing values are reported explicitly; no broad imputation is applied at this EDA stage.")
-    document.add_paragraph("Potential leakage risk should be reviewed for columns with high absolute correlation to affective_valence.")
+    document.add_paragraph("IQR outliers are flagged for review and are not automatically removed.")
+    document.add_paragraph("Potential leakage flags are heuristic and should be reviewed manually against variable meaning and timing.")
+    document.add_paragraph("Missingness heatmaps are descriptive only and cannot prove MAR or MNAR by themselves.")
 
     document.add_heading("Key Plots", level=2)
     for path in key_plot_paths:
@@ -929,57 +1143,82 @@ def save_eda_summary_doc(
     document.save(EDA_SUMMARY_DOCX_PATH)
 
 
-def run_stage4_eda(modeling_df: pd.DataFrame) -> None:
+def run_stage4_eda(modeling_df: pd.DataFrame, target_col: str = "affective_valence") -> None:
     ensure_eda_dirs()
 
-    codebook_lookup = load_codebook_lookup(CODEBOOK_PATH)
-    overview_df = build_dataset_overview_table(modeling_df, codebook_lookup)
+    structure_summary = summarize_dataset_structure(modeling_df)
+    general_info_df = pd.DataFrame(
+        [
+            {"metric": "n_rows", "value": int(structure_summary["n_rows"])},
+            {"metric": "n_columns", "value": int(structure_summary["n_columns"])},
+        ]
+    )
+    overview_df = structure_summary["dtype_per_column"].copy()
+    numeric_summary_df = structure_summary["column_type_split"].copy()
     missingness_df = build_missingness_table(modeling_df)
+    platform_coverage_df = build_platform_coverage_table(modeling_df)
 
-    target_summary_df, target_class_df, outlier_rows_df, hist_path, box_path, band_path = target_diagnostics(
+    target_summary_df, outlier_rows_df, hist_path, box_path = target_diagnostics(
         modeling_df,
-        target_col="affective_valence",
+        target_col=target_col,
     )
-    missingness_heatmap_path = save_missingness_heatmap(modeling_df)
+    numeric_hist_paths = save_numeric_feature_histograms(modeling_df)
     categorical_freq_df, categorical_plot_paths = categorical_frequency_tables(modeling_df)
-    corr_matrix_df, high_corr_pairs_df, target_corr_df, low_variance_df, corr_heatmap_path = correlation_outputs(
+    missingness_heatmap_path = save_missingness_heatmap(modeling_df)
+    other_target_corr_df = other_feature_target_correlations(
         modeling_df,
-        target_col="affective_valence",
+        target_col=target_col,
     )
+    gaming_target_corr_df, high_corr_pairs_df, low_variance_df, leakage_flags_df, corr_heatmap_path = gaming_feature_correlation_outputs(
+        modeling_df,
+        target_col=target_col,
+    )
+    write_target_outlier_note(target_col=target_col)
 
     save_eda_tables(
+        general_info_df=general_info_df,
         overview_df=overview_df,
+        numeric_summary_df=numeric_summary_df,
         missingness_df=missingness_df,
+        platform_coverage_df=platform_coverage_df,
         target_summary_df=target_summary_df,
-        target_class_df=target_class_df,
         outlier_rows_df=outlier_rows_df,
         categorical_freq_df=categorical_freq_df,
-        corr_matrix_df=corr_matrix_df,
+        other_target_corr_df=other_target_corr_df,
+        gaming_target_corr_df=gaming_target_corr_df,
         high_corr_pairs_df=high_corr_pairs_df,
-        target_corr_df=target_corr_df,
         low_variance_df=low_variance_df,
+        leakage_flags_df=leakage_flags_df,
     )
 
     summary_plot_paths = [
         hist_path,
         box_path,
-        band_path,
         missingness_heatmap_path,
         corr_heatmap_path,
-    ] + categorical_plot_paths[:3]
+    ] + numeric_hist_paths[:4] + categorical_plot_paths[:4]
 
     save_eda_summary_doc(
         modeling_df=modeling_df,
+        general_info_df=general_info_df,
         overview_df=overview_df,
         missingness_df=missingness_df,
+        platform_coverage_df=platform_coverage_df,
         target_summary_df=target_summary_df,
+        other_target_corr_df=other_target_corr_df,
+        gaming_target_corr_df=gaming_target_corr_df,
         high_corr_pairs_df=high_corr_pairs_df,
-        target_corr_df=target_corr_df,
+        leakage_flags_df=leakage_flags_df,
         low_variance_df=low_variance_df,
         key_plot_paths=summary_plot_paths,
     )
-'''
 
+
+
+
+# ---------------------------------------------------------------------------
+# Stage 5 – execution entry point
+# ---------------------------------------------------------------------------
 def main() -> None:
     ensure_output_dir()
 
@@ -1004,8 +1243,10 @@ def main() -> None:
     survey_daily_clean["survey_ts"] = pd.to_datetime(
         survey_daily_clean["date"], utc=True, errors="coerce"
     )
+    survey_anchor = survey_daily_clean.copy()
 
     print("Aggregating Steam 24 h features...")
+    steam_player_hour = build_steam_player_hour_table(steam_clean)
     steam_24h = aggregate_steam_24h(steam_clean, survey_daily_clean)
     steam_session_24h = aggregate_steam_sessions_24h(steam_clean, survey_daily_clean)
 
@@ -1021,27 +1262,40 @@ def main() -> None:
     print(f"  Nintendo aggregation rows: {len(nintendo_agg):,}")
 
     print("Merging final dataset...")
-    modeling_df = merge_final_dataset(
+    modeling_merged = merge_final_dataset(
         survey=survey_daily_clean,
         steam_agg=steam_features,
         nintendo_agg=nintendo_agg,
     )
-    modeling_df = select_modeling_columns(modeling_df)
+    modeling_df = select_modeling_columns(modeling_merged)
+
+    save_process_outputs(
+        survey_anchor=survey_anchor,
+        steam_player_hour=steam_player_hour,
+        steam_24h=steam_24h,
+        steam_session_24h=steam_session_24h,
+        steam_features=steam_features,
+        nintendo_24h=nintendo_agg,
+        modeling_merged=modeling_merged,
+        modeling_selected=modeling_df,
+    )
 
     modeling_df.to_csv(FINAL_DATASET_PATH, index=False, compression="gzip")
     print(f"Saved: {FINAL_DATASET_PATH}")
+    print(f"Saved process tables: {PROCESS_DIR}")
     print(f"  Final dataset shape: {modeling_df.shape}")
     print(f"  Rows with non-zero Steam data:    {(modeling_df['steam_minutes_24h'] > 0).sum():,}")
     print(f"  Rows with non-zero Nintendo data: {(modeling_df['nintendo_minutes_24h'] > 0).sum():,}")
     print(f"  Rows with affective_valence:      {modeling_df['affective_valence'].notna().sum():,}")
 
-    '''print("Running Stage 4 EDA and writing outputs to EDA folder…")
-    run_stage4_eda(modeling_df)
+    print("Running Stage 4 EDA on modeling_dataset...")
+    run_stage4_eda(modeling_df, target_col="affective_valence")
     print(f"Saved EDA Excel: {EDA_EXCEL_PATH}")
     print(f"Saved EDA Word summary: {EDA_SUMMARY_DOCX_PATH}")
     print(f"Saved EDA plots: {EDA_PLOTS_DIR}")
     print(f"Saved EDA tables: {EDA_TABLES_DIR}")
-'''
+
+
 
 if __name__ == "__main__":
     main()
