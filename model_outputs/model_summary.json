@@ -1,0 +1,52 @@
+{
+  "data": {
+    "raw_rows": 18804,
+    "steam_usable_rows": 7571,
+    "train_rows": 6056,
+    "test_rows": 1515,
+    "feature_cols": [
+      "session_count_24h",
+      "steam_minutes_24h",
+      "steam_unique_games_24h",
+      "max_session_length_24h"
+    ],
+    "target_col": "affective_valence",
+    "time_col": "survey_ts",
+    "split_method": "time-ordered 80/20",
+    "cv_method": "5-fold CV on training set"
+  },
+  "cv_results": {
+    "Ridge": {
+      "model": "Ridge",
+      "cv_mae_mean": 18.169343408946148,
+      "cv_mae_std": 0.752285728101737,
+      "cv_rmse_mean": 22.477426522445832,
+      "cv_rmse_std": 0.8760109870642453,
+      "cv_r2_mean": -0.0002655256111387949,
+      "cv_r2_std": 0.003180892056383414
+    },
+    "RandomForest": {
+      "model": "RandomForest",
+      "cv_mae_mean": 19.411963710842652,
+      "cv_mae_std": 0.601933445776447,
+      "cv_rmse_mean": 24.29711748308997,
+      "cv_rmse_std": 0.6952731095150018,
+      "cv_r2_mean": -0.17001702037899663,
+      "cv_r2_std": 0.03200018604775449
+    }
+  },
+  "test_results": {
+    "Ridge": {
+      "model": "Ridge",
+      "test_mae": 18.45208862787338,
+      "test_rmse": 22.427418107785606,
+      "test_r2": -0.003755178585317376
+    },
+    "RandomForest": {
+      "model": "RandomForest",
+      "test_mae": 20.005236099498156,
+      "test_rmse": 24.572764195006243,
+      "test_r2": -0.20497286204254395
+    }
+  }
+}
