@@ -1,0 +1,3 @@
+column_group,n_columns,pct_columns,columns
+numeric,10,45.45,"affective_valence, age, self_reported_weekly_play, session_count_24h, steam_minutes_24h, steam_unique_games_24h, max_session_length_24h, nintendo_minutes_24h, nintendo_session_count_24h, nintendo_unique_games_24h"
+categorical_or_other,12,54.55,"pid, survey_ts, gender, edu_level, employment, played24hr, had_stress, sleep_diary_quality, social_gaming_4, social_gaming_5, social_gaming_6, social_gaming_7"

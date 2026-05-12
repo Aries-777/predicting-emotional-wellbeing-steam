@@ -1,0 +1,23 @@
+column,dtype
+pid,object
+survey_ts,"datetime64[ns, UTC]"
+affective_valence,float64
+age,float64
+gender,object
+edu_level,object
+employment,object
+self_reported_weekly_play,float64
+played24hr,object
+had_stress,object
+sleep_diary_quality,object
+social_gaming_4,object
+social_gaming_5,object
+social_gaming_6,object
+social_gaming_7,object
+session_count_24h,float64
+steam_minutes_24h,float64
+steam_unique_games_24h,float64
+max_session_length_24h,float64
+nintendo_minutes_24h,float64
+nintendo_session_count_24h,float64
+nintendo_unique_games_24h,float64

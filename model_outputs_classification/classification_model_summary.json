@@ -1,0 +1,64 @@
+{
+  "data": {
+    "raw_rows": 18804,
+    "steam_usable_rows": 7571,
+    "train_rows": 6056,
+    "test_rows": 1515,
+    "feature_cols": [
+      "session_count_24h",
+      "steam_minutes_24h",
+      "steam_unique_games_24h",
+      "max_session_length_24h"
+    ],
+    "target_col": "affective_valence",
+    "classification_target": "valence_class",
+    "class_definition": {
+      "low": "0 <= affective_valence <= 30",
+      "mid": "30 < affective_valence <= 60",
+      "high": "60 < affective_valence <= 100"
+    },
+    "time_col": "survey_ts",
+    "split_method": "time-ordered 80/20",
+    "cv_method": "5-fold stratified CV on training set"
+  },
+  "cv_results": {
+    "LogisticRegression": {
+      "model": "LogisticRegression",
+      "cv_accuracy_mean": 0.3958078177759973,
+      "cv_accuracy_std": 0.01714874015023499,
+      "cv_balanced_accuracy_mean": 0.35158693263009727,
+      "cv_balanced_accuracy_std": 0.008275201583320067,
+      "cv_f1_macro_mean": 0.3203147160510211,
+      "cv_f1_macro_std": 0.010721586174744573,
+      "cv_f1_weighted_mean": 0.41862294847407044,
+      "cv_f1_weighted_std": 0.012936581294985918
+    },
+    "RandomForestClassifier": {
+      "model": "RandomForestClassifier",
+      "cv_accuracy_mean": 0.428834419362663,
+      "cv_accuracy_std": 0.019900868987021484,
+      "cv_balanced_accuracy_mean": 0.3376001316136098,
+      "cv_balanced_accuracy_std": 0.020032517172448094,
+      "cv_f1_macro_mean": 0.33482428937326486,
+      "cv_f1_macro_std": 0.01858743952269758,
+      "cv_f1_weighted_mean": 0.44656476906787396,
+      "cv_f1_weighted_std": 0.01816758195935135
+    }
+  },
+  "test_results": {
+    "LogisticRegression": {
+      "model": "LogisticRegression",
+      "test_accuracy": 0.3914191419141914,
+      "test_balanced_accuracy": 0.36583756147271945,
+      "test_f1_macro": 0.31472930023551426,
+      "test_f1_weighted": 0.4131362645278297
+    },
+    "RandomForestClassifier": {
+      "model": "RandomForestClassifier",
+      "test_accuracy": 0.4033003300330033,
+      "test_balanced_accuracy": 0.32510771450776144,
+      "test_f1_macro": 0.31745142578034935,
+      "test_f1_weighted": 0.4239872005258222
+    }
+  }
+}

@@ -1,0 +1,13 @@
+feature,feature_type,n_complete_cases,metric,association_value,abs_association_value,note
+employment,categorical,18062,target_mean_range,91.1429,91.1429,Categorical feature: value is max minus min target mean across categories.
+gender,categorical,18078,target_mean_range,62.6786,62.6786,Categorical feature: value is max minus min target mean across categories.
+sleep_diary_quality,categorical,18385,target_mean_range,46.3605,46.3605,Categorical feature: value is max minus min target mean across categories.
+edu_level,categorical,18078,target_mean_range,44.2333,44.2333,Categorical feature: value is max minus min target mean across categories.
+had_stress,categorical,18386,target_mean_range,16.4773,16.4773,Categorical feature: value is max minus min target mean across categories.
+played24hr,categorical,18387,target_mean_range,0.8485,0.8485,Categorical feature: value is max minus min target mean across categories.
+self_reported_weekly_play,numeric,306,pearson_corr,0.2064,0.2064,
+age,numeric,18078,pearson_corr,0.0199,0.0199,
+social_gaming_4,categorical,8589,target_mean_range,,,Only one category with complete target data.
+social_gaming_7,categorical,4195,target_mean_range,,,Only one category with complete target data.
+social_gaming_5,categorical,3276,target_mean_range,,,Only one category with complete target data.
+social_gaming_6,categorical,2841,target_mean_range,,,Only one category with complete target data.

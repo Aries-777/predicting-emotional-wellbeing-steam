@@ -1,0 +1,10 @@
+feature,variance,n_unique
+nintendo_unique_games_24h,0.25745808231109824,5
+steam_unique_games_24h,0.8965053356550645,9
+session_count_24h,0.9036869301159746,7
+nintendo_session_count_24h,3.83342359897488,14
+age,26.91133993938811,23
+self_reported_weekly_play,1343.089140107726,5
+nintendo_minutes_24h,11114.2908811369,557
+max_session_length_24h,40332.43286530669,756
+steam_minutes_24h,53599.20544459507,890
