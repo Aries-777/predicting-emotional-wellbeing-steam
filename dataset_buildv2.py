@@ -18,13 +18,11 @@ PROCESS_DIR = PROJECT_DIR / "open-play-1.1.0" / "data" / "process"
 
 SURVEY_DAILY_PATH = RAW_DIR / "survey_daily_raw.csv.gz"
 INTAKE_SURVEY_PATH = RAW_DIR / "survey_intake_raw.csv.gz"
-NINTENDO_PATH = RAW_DIR / "telemetry_nintendo_raw.csv.gz"
 STEAM_PATH = RAW_DIR / "telemetry_steam_raw.csv.gz"
 
 
 SURVEY_DAILY_CLEAN_PATH = CLEAN_DIR / "survey_daily_clean.csv.gz"
 INTAKE_SURVEY_CLEAN_PATH = CLEAN_DIR / "survey_intake_clean.csv.gz"
-NINTENDO_CLEAN_PATH = CLEAN_DIR / "telemetry_nintendo_clean.csv.gz"
 STEAM_CLEAN_PATH = CLEAN_DIR / "telemetry_steam_clean.csv.gz"
 CLEANING_REPORT_PATH = CLEAN_DIR / "cleaning_report.csv"
 FINAL_DATASET_PATH = CLEAN_DIR / "modeling_dataset_V2.csv.gz"
@@ -33,7 +31,6 @@ PROCESS_STEAM_PLAYER_HOUR_PATH = PROCESS_DIR / "steam_player_hour.csv.gz"
 PROCESS_STEAM_24H_PATH = PROCESS_DIR / "steam_24h.csv.gz"
 PROCESS_STEAM_SESSION_24H_PATH = PROCESS_DIR / "steam_session_24h.csv.gz"
 PROCESS_STEAM_FEATURES_PATH = PROCESS_DIR / "steam_features_merged.csv.gz"
-PROCESS_NINTENDO_24H_PATH = PROCESS_DIR / "nintendo_24h.csv.gz"
 PROCESS_MODELING_MERGED_PATH = PROCESS_DIR / "modeling_dataset_merged_full.csv.gz"
 PROCESS_MODELING_SELECTED_PATH = PROCESS_DIR / "modeling_dataset_selected.csv.gz"
 CODEBOOK_PATH = PROJECT_DIR / "open-play-1.1.0" / "codebook.xlsx"
@@ -64,152 +61,72 @@ def ensure_eda_dirs() -> None:
 
 # clean intake table
 def clean_intake_survey(path: Path = INTAKE_SURVEY_PATH) -> pd.DataFrame:
-    """Basic cleaning for the full intake survey table.
-    This function keeps all original columns.
-    It only performs:
-    - pid formatting
-    - common missing-value normalization
-    - basic string trimming
-    - basic numeric conversion/range checks for known numeric columns
-    - duplicate pid handling
-    """
-
     intake = pd.read_csv(path)
     rows_input = len(intake)
-    # Standardize column names lightly
     intake.columns = [str(col).strip() for col in intake.columns]
+    selected_cols = ["pid", "country", "geo_area", "age", "gender", "height", "weight", "ethnicity", "edu_level", "marital_status", "political_party", "employment", "self_reported_weekly_play", "steam_uses_family", "care_children", "care_elderly", "care_disability", "care_none", "care_prefer_not_say", "care_other", "dependents",]
+    intake = intake[selected_cols].copy()
+    missing_like_values = {"": pd.NA, "nan": pd.NA, "NaN": pd.NA, "NA": pd.NA, "N/A": pd.NA, "na": pd.NA, "None": pd.NA, "none": pd.NA, "null": pd.NA, "NULL": pd.NA,}
+    numeric_cols = ["age", "height", "weight", "self_reported_weekly_play", "dependents", ]
+    categorical_cols = ["country", "geo_area", "gender", "ethnicity", "edu_level", "marital_status", "political_party", "employment",]
+    binary_cols = ["steam_uses_family", "care_children", "care_elderly", "care_disability", "care_none", "care_prefer_not_say", "care_other",]
+
+    def to_binary(value, column_name) -> int:
+        if pd.isna(value):
+            return 0
+        value_str = str(value).strip().lower()
+        if value_str in {"", "nan", "na", "n/a", "none", "null", "<na>"}:
+            return 0
+        if column_name == "steam_uses_family":
+            if value_str in {"yes", "true", "1"}:
+                return 1
+            if value_str in {"no", "false", "0"}:
+                return 0
+            return 0
+        return 1
+
     intake["pid"] = (
         intake["pid"]
         .astype("string")
         .str.strip()
-        .replace(
-            {
-                "": pd.NA,
-                "nan": pd.NA,
-                "NaN": pd.NA,
-                "NA": pd.NA,
-                "N/A": pd.NA,
-                "na": pd.NA,
-            }
-        )
+        .replace(missing_like_values)
     )
     intake = intake.dropna(subset=["pid"]).copy()
-
-    # Normalize common missing-value strings and trim text columns
-    missing_like_values = {
-        "": pd.NA,
-        "nan": pd.NA,
-        "NaN": pd.NA,
-        "NA": pd.NA,
-        "N/A": pd.NA,
-        "na": pd.NA,
-        "None": pd.NA,
-        "none": pd.NA,
-        "null": pd.NA,
-        "NULL": pd.NA,
-    }
-
-    for col in intake.columns:
-        if col == "pid":
-            continue
-        if pd.api.types.is_object_dtype(intake[col]) or pd.api.types.is_string_dtype(intake[col]):
-            intake[col] = (
-                intake[col]
-                .astype("string")
-                .str.strip()
-                .replace(missing_like_values)
-            )
-
-    # Basic numeric conversion for known numeric columns if present
-    numeric_cols = [
-        "age",
-        "height",
-        "weight",
-        "self_reported_weekly_play",
-        "prop_steam",
-        "prop_xbox",
-        "prop_playstation",
-        "prop_nintendo",
-        "prop_ios",
-        "prop_android",
-        "prop_other",
-        "dependents",
-        "life_sat",
-        "wemwbs_1",
-        "wemwbs_2",
-        "wemwbs_3",
-        "wemwbs_4",
-        "wemwbs_5",
-        "wemwbs_6",
-        "wemwbs_7",
-        "affective_valence",
-        "diaries_completed",
-        "panels_completed",
-        "survey_duration",
-    ]
+    for col in categorical_cols:
+        intake[col] = (
+            intake[col]
+            .astype("string")
+            .str.strip()
+            .replace(missing_like_values)
+        )
 
     for col in numeric_cols:
-        if col in intake.columns:
-            if col == "self_reported_weekly_play":
-                # Extract first number from text like "10 hours"
-                intake[col] = (
-                    intake[col]
-                    .astype("string")
-                    .str.extract(r"(\d+\.?\d*)", expand=False)
-                )
+        intake[col] = pd.to_numeric(intake[col], errors="coerce")
+    for col in binary_cols:
+        intake[col] = (
+            intake[col]
+            .apply(lambda value: to_binary(value, col))
+            .astype("Int64")
+        )
 
-            intake[col] = pd.to_numeric(intake[col], errors="coerce")
+    # Basic range checks
+    intake.loc[(intake["age"] < 18) | (intake["age"] > 99), "age"] = pd.NA
+    intake.loc[(intake["height"] < 100) | (intake["height"] > 250), "height"] = pd.NA
+    intake.loc[(intake["weight"] < 30) | (intake["weight"] > 300), "weight"] = pd.NA
 
-    # Basic range checks for clearly impossible values
-    if "age" in intake.columns:
-        intake.loc[(intake["age"] < 18) | (intake["age"] > 99), "age"] = pd.NA
+    intake.loc[
+        (intake["self_reported_weekly_play"] < 0)
+        | (intake["self_reported_weekly_play"] > 120),
+        "self_reported_weekly_play",
+    ] = pd.NA
 
-    if "height" in intake.columns:
-        intake.loc[(intake["height"] < 100) | (intake["height"] > 250), "height"] = pd.NA
+    intake.loc[
+        (intake["dependents"] < 0)
+        | (intake["dependents"] > 20),
+        "dependents",
+    ] = pd.NA
 
-    if "weight" in intake.columns:
-        intake.loc[(intake["weight"] < 30) | (intake["weight"] > 300), "weight"] = pd.NA
-
-    if "self_reported_weekly_play" in intake.columns:
-        intake.loc[
-            (intake["self_reported_weekly_play"] < 0)
-            | (intake["self_reported_weekly_play"] > 120),
-            "self_reported_weekly_play",
-        ] = pd.NA
-
-    prop_cols = [
-        "prop_steam",
-        "prop_xbox",
-        "prop_playstation",
-        "prop_nintendo",
-        "prop_ios",
-        "prop_android",
-        "prop_other",
-    ]
-
-    for col in prop_cols:
-        if col in intake.columns:
-            intake.loc[(intake[col] < 0) | (intake[col] > 100), col] = pd.NA
-
-    if "dependents" in intake.columns:
-        intake.loc[(intake["dependents"] < 0) | (intake["dependents"] > 20), "dependents"] = pd.NA
-
-    if "life_sat" in intake.columns:
-        intake.loc[(intake["life_sat"] < 0) | (intake["life_sat"] > 10), "life_sat"] = pd.NA
-
-    wemwbs_cols = [f"wemwbs_{i}" for i in range(1, 8)]
-    for col in wemwbs_cols:
-        if col in intake.columns:
-            intake.loc[(intake[col] < 1) | (intake[col] > 5), col] = pd.NA
-
-    if "affective_valence" in intake.columns:
-        intake.loc[
-            (intake["affective_valence"] < 1)
-            | (intake["affective_valence"] > 100),
-            "affective_valence",
-        ] = pd.NA
-
-    # Intake should usually be one row per participant.
+    # Intake should be one row per participant.
     intake = (
         intake
         .sort_values("pid")
@@ -229,9 +146,128 @@ def clean_intake_survey(path: Path = INTAKE_SURVEY_PATH) -> pd.DataFrame:
     intake.to_csv(INTAKE_SURVEY_CLEAN_PATH, index=False, compression="gzip")
 
     print(summary)
-
     return intake
 
+def prepare_survey_daily_for_v2(survey: pd.DataFrame) -> pd.DataFrame:
+    """Apply V2-specific cleaning to already processed daily survey table.
+    """
+    survey = survey.copy()
+    missing_like_values = {
+        "": pd.NA,
+        "nan": pd.NA,
+        "NaN": pd.NA,
+        "NA": pd.NA,
+        "N/A": pd.NA,
+        "na": pd.NA,
+        "None": pd.NA,
+        "none": pd.NA,
+        "null": pd.NA,
+        "NULL": pd.NA,
+        "<NA>": pd.NA,
+        "<na>": pd.NA,
+    }
+
+    # Standardize pid
+    if "pid" in survey.columns:
+        survey["pid"] = (
+            survey["pid"]
+            .astype("string")
+            .str.strip()
+            .replace(missing_like_values)
+        )
+
+    # Numeric target
+    if "affective_valence" in survey.columns:
+        survey["affective_valence"] = pd.to_numeric(
+            survey["affective_valence"],
+            errors="coerce",
+        )
+        survey.loc[
+            (survey["affective_valence"] < 1)
+            | (survey["affective_valence"] > 100),
+            "affective_valence",
+        ] = pd.NA
+
+    categorical_cols = [
+        "sleep_diary_quality",
+        "sleep_diary_day_type",
+    ]
+
+    yes_no_cols = [
+        "played24hr",
+        "had_stress",
+    ]
+
+    checkbox_cols = [
+        "social_gaming_4",
+        "social_gaming_5",
+        "social_gaming_6",
+        "social_gaming_7",
+    ]
+
+    def yes_no_to_binary(value) -> int | pd.NA:
+        if pd.isna(value):
+            return pd.NA
+
+        value_str = str(value).strip().lower()
+
+        if value_str in {"", "nan", "na", "n/a", "none", "null", "<na>"}:
+            return pd.NA
+
+        if value_str in {"yes", "true", "1"}:
+            return 1
+
+        if value_str in {"no", "false", "0"}:
+            return 0
+
+        return pd.NA
+
+    def checkbox_to_binary(value) -> int:
+        if pd.isna(value):
+            return 0
+
+        value_str = str(value).strip().lower()
+
+        if value_str in {"", "nan", "na", "n/a", "none", "null", "<na>"}:
+            return 0
+
+        return 1
+
+    for col in categorical_cols:
+        if col in survey.columns:
+            survey[col] = (
+                survey[col]
+                .astype("string")
+                .str.strip()
+                .replace(missing_like_values)
+            )
+
+    for col in yes_no_cols:
+        if col in survey.columns:
+            survey[col] = (
+                survey[col]
+                .apply(yes_no_to_binary)
+                .astype("Int64")
+            )
+
+    for col in checkbox_cols:
+        if col in survey.columns:
+            survey[col] = (
+                survey[col]
+                .apply(checkbox_to_binary)
+                .astype("Int64")
+            )
+
+    # Remove duplicate pid × survey_ts if any remain.
+    survey = (
+        survey
+        .dropna(subset=["pid", "survey_ts"])
+        .sort_values(["pid", "survey_ts"])
+        .drop_duplicates(subset=["pid", "survey_ts"], keep="last")
+        .reset_index(drop=True)
+    )
+
+    return survey
 
 # ---------------------------------------------------------------------------
 # erge: one row per pid × daily survey, gaming features attached
@@ -240,33 +276,29 @@ def merge_modeling_dataset_v2(
     survey: pd.DataFrame,
     intake: pd.DataFrame,
     steam_agg: pd.DataFrame,
-    nintendo_agg: pd.DataFrame,
 ) -> pd.DataFrame:
-    """Merge daily survey, intake demographics, and telemetry features."""
+    """Merge daily survey, intake demographics, and Steam telemetry features."""
 
     survey = survey.copy()
     intake = intake.copy()
     steam_agg = steam_agg.copy()
-    nintendo_agg = nintendo_agg.copy()
+    
 
     # Standardize pid type
-    for df in [survey, intake, steam_agg, nintendo_agg]:
+    for df in [survey, intake, steam_agg]:
         if "pid" in df.columns:
             df["pid"] = df["pid"].astype(str).str.strip()
 
     # Standardize survey_ts
     survey["survey_ts"] = pd.to_datetime(survey["survey_ts"], errors="coerce")
     steam_agg["survey_ts"] = pd.to_datetime(steam_agg["survey_ts"], errors="coerce")
-    nintendo_agg["survey_ts"] = pd.to_datetime(nintendo_agg["survey_ts"], errors="coerce")
 
     # Avoid row expansion
-    intake = intake.drop_duplicates(subset=["pid"])
-    steam_agg = steam_agg.drop_duplicates(subset=["pid", "survey_ts"])
-    nintendo_agg = nintendo_agg.drop_duplicates(subset=["pid", "survey_ts"])
+    intake = intake.drop_duplicates(subset=["pid"]).copy()
+    steam_agg = steam_agg.drop_duplicates(subset=["pid", "survey_ts"]).copy()
 
     final = survey.merge(intake, on="pid", how="left")
     final = final.merge(steam_agg, on=["pid", "survey_ts"], how="left")
-    final = final.merge(nintendo_agg, on=["pid", "survey_ts"], how="left")
 
     return final
 
@@ -274,7 +306,6 @@ def merge_modeling_dataset_v2(
 
 def select_modeling_columns_v2(final: pd.DataFrame) -> pd.DataFrame:
     """Select final features for affective_valence prediction."""
-
     base_cols = [
         "pid",
         "survey_ts",
@@ -282,17 +313,33 @@ def select_modeling_columns_v2(final: pd.DataFrame) -> pd.DataFrame:
     ]
 
     intake_cols = [
+        "country",
+        "geo_area",
         "age",
         "gender",
+        "height",
+        "weight",
+        "ethnicity",
         "edu_level",
+        "marital_status",
+        "political_party",
         "employment",
         "self_reported_weekly_play",
+        "steam_uses_family",
+        "care_children",
+        "care_elderly",
+        "care_disability",
+        "care_none",
+        "care_prefer_not_say",
+        "care_other",
+        "dependents",
     ]
 
     daily_context_cols = [
         "played24hr",
         "had_stress",
         "sleep_diary_quality",
+        "sleep_diary_day_type",
     ]
 
     social_gaming_cols = [
@@ -300,17 +347,11 @@ def select_modeling_columns_v2(final: pd.DataFrame) -> pd.DataFrame:
         if col.startswith("social_gaming_")
     ]
 
-    telemetry_cols = [
+    steam_telemetry_cols = [
         "session_count_24h",
         "steam_minutes_24h",
         "steam_unique_games_24h",
         "max_session_length_24h",
-    ]
-
-    # If you also want Nintendo features, keep this block.
-    nintendo_cols = [
-        col for col in final.columns
-        if col.startswith("nintendo_")
     ]
 
     selected_cols = (
@@ -318,8 +359,7 @@ def select_modeling_columns_v2(final: pd.DataFrame) -> pd.DataFrame:
         + intake_cols
         + daily_context_cols
         + sorted(social_gaming_cols)
-        + telemetry_cols
-        + sorted(nintendo_cols)
+        + steam_telemetry_cols
     )
 
     selected_cols = [col for col in selected_cols if col in final.columns]
@@ -454,7 +494,7 @@ def write_target_outlier_note(target_col: str = "affective_valence") -> None:
     EDA_TARGET_OUTLIER_NOTE_PATH.write_text(note, encoding="utf-8")
 
 
-def categorical_frequency_tables(modeling_df: pd.DataFrame, max_plot_categories: int = 15) -> tuple[pd.DataFrame, list[Path]]:
+def categorical_frequency_tables(modeling_df: pd.DataFrame, max_plot_categories: int = 10) -> tuple[pd.DataFrame, list[Path]]:
     categorical_cols = [
         column_name
         for column_name in modeling_df.columns
@@ -526,54 +566,47 @@ def save_numeric_feature_histograms(modeling_df: pd.DataFrame, bins: int = 30) -
     return plot_paths
 
 
-def get_platform_feature_columns(modeling_df: pd.DataFrame) -> tuple[list[str], list[str]]:
+def get_platform_feature_columns(
+    modeling_df: pd.DataFrame,
+) -> list[str]:
+
     steam_feature_cols = sorted(
         column_name
         for column_name in modeling_df.columns
-        if column_name.startswith("steam_") or column_name in {"session_count_24h", "max_session_length_24h"}
+        if column_name.startswith("steam_")
+        or column_name in {
+            "session_count_24h",
+            "max_session_length_24h",
+        }
     )
-    nintendo_feature_cols = sorted(
-        column_name
-        for column_name in modeling_df.columns
-        if column_name.startswith("nintendo_")
+
+    return steam_feature_cols
+
+
+def build_platform_coverage_table(
+    modeling_df: pd.DataFrame,
+) -> pd.DataFrame:
+
+    steam_feature_cols = get_platform_feature_columns(modeling_df)
+
+    has_steam_coverage = (
+        modeling_df[steam_feature_cols]
+        .notna()
+        .any(axis=1)
     )
-    return steam_feature_cols, nintendo_feature_cols
 
-
-def build_platform_coverage_table(modeling_df: pd.DataFrame) -> pd.DataFrame:
-    steam_feature_cols, nintendo_feature_cols = get_platform_feature_columns(modeling_df)
-
-    if steam_feature_cols:
-        has_steam_coverage = modeling_df[steam_feature_cols].notna().any(axis=1)
-    else:
-        has_steam_coverage = pd.Series(False, index=modeling_df.index)
-
-    if nintendo_feature_cols:
-        has_nintendo_coverage = modeling_df[nintendo_feature_cols].notna().any(axis=1)
-    else:
-        has_nintendo_coverage = pd.Series(False, index=modeling_df.index)
-
-    total_rows = max(len(modeling_df), 1)
     coverage_rows = [
         {
             "coverage_group": "steam",
             "covered_rows": int(has_steam_coverage.sum()),
             "uncovered_rows": int((~has_steam_coverage).sum()),
-            "coverage_pct": round(float(has_steam_coverage.mean() * 100), 2),
-        },
-        {
-            "coverage_group": "nintendo",
-            "covered_rows": int(has_nintendo_coverage.sum()),
-            "uncovered_rows": int((~has_nintendo_coverage).sum()),
-            "coverage_pct": round(float(has_nintendo_coverage.mean() * 100), 2),
-        },
-        {
-            "coverage_group": "both",
-            "covered_rows": int((has_steam_coverage & has_nintendo_coverage).sum()),
-            "uncovered_rows": int(total_rows - (has_steam_coverage & has_nintendo_coverage).sum()),
-            "coverage_pct": round(float((has_steam_coverage & has_nintendo_coverage).mean() * 100), 2),
-        },
+            "coverage_pct": round(
+                float(has_steam_coverage.mean() * 100),
+                2,
+            ),
+        }
     ]
+
     return pd.DataFrame(coverage_rows)
 
 
@@ -617,21 +650,131 @@ def other_feature_target_correlations(
     modeling_df: pd.DataFrame,
     target_col: str = "affective_valence",
 ) -> pd.DataFrame:
-    steam_feature_cols, nintendo_feature_cols = get_platform_feature_columns(modeling_df)
-    excluded_cols = {"pid", "survey_ts", target_col, *steam_feature_cols, *nintendo_feature_cols}
-    other_feature_cols = [
-        column_name
-        for column_name in modeling_df.columns
-        if column_name not in excluded_cols and pd.api.types.is_numeric_dtype(modeling_df[column_name])
-    ]
 
-    out = build_feature_target_correlation_table(
-        modeling_df=modeling_df,
-        feature_cols=other_feature_cols,
-        target_col=target_col,
-        coverage_group="all_rows",
-    )
-    return out.drop(columns=["coverage_group"], errors="ignore")
+    steam_feature_cols = get_platform_feature_columns(modeling_df)
+
+    excluded_cols = {
+        "pid",
+        "survey_ts",
+        target_col,
+        *steam_feature_cols,
+    }
+    rows = []
+    for feature_name in modeling_df.columns:
+
+        if feature_name in excluded_cols:
+            continue
+
+        pair_df = modeling_df[
+            [feature_name, target_col]
+        ].dropna()
+
+        if pair_df.empty:
+            continue
+
+        # Numeric feature
+        if pd.api.types.is_numeric_dtype(
+            pair_df[feature_name]
+        ):
+
+            if (
+                pair_df[feature_name].nunique() < 2
+                or pair_df[target_col].nunique() < 2
+            ):
+                corr_value = pd.NA
+                abs_corr = pd.NA
+
+            else:
+                corr_raw = pair_df[
+                    feature_name
+                ].corr(pair_df[target_col])
+
+                corr_value = (
+                    round(float(corr_raw), 4)
+                    if pd.notna(corr_raw)
+                    else pd.NA
+                )
+
+                abs_corr = (
+                    round(float(abs(corr_raw)), 4)
+                    if pd.notna(corr_raw)
+                    else pd.NA
+                )
+
+            rows.append(
+                {
+                    "feature": feature_name,
+                    "feature_type": "numeric",
+                    "metric": "pearson_corr",
+                    "n_complete_cases": int(len(pair_df)),
+                    "association_value": corr_value,
+                    "abs_association_value": abs_corr,
+                    "note": "",
+                }
+            )
+
+        # Categorical feature
+        else:
+
+            temp = pair_df.copy()
+
+            temp[feature_name] = (
+                temp[feature_name]
+                .astype("string")
+                .fillna("<missing>")
+            )
+
+            group_stats = (
+                temp.groupby(feature_name)[target_col]
+                .agg(["count", "mean"])
+                .reset_index()
+            )
+
+            if len(group_stats) < 2:
+
+                association_value = pd.NA
+
+            else:
+
+                max_mean = group_stats["mean"].max()
+                min_mean = group_stats["mean"].min()
+
+                association_value = round(
+                    float(max_mean - min_mean),
+                    4,
+                )
+
+            rows.append(
+                {
+                    "feature": feature_name,
+                    "feature_type": "categorical",
+                    "metric": "target_mean_range",
+                    "n_complete_cases": int(len(pair_df)),
+                    "association_value": association_value,
+                    "abs_association_value": (
+                        abs(association_value)
+                        if pd.notna(association_value)
+                        else pd.NA
+                    ),
+                    "note": (
+                        "Difference between highest and lowest "
+                        "group mean affective_valence."
+                    ),
+                }
+            )
+    out = pd.DataFrame(rows)
+    if not out.empty:
+
+        out = out.sort_values(
+            [
+                "abs_association_value",
+                "n_complete_cases",
+            ],
+            ascending=[False, False],
+            na_position="last",
+        ).reset_index(drop=True)
+
+    return out
 
 
 def gaming_feature_correlation_outputs(
@@ -639,48 +782,34 @@ def gaming_feature_correlation_outputs(
     target_col: str = "affective_valence",
     high_corr_threshold: float = 0.8,
     leakage_threshold: float = 0.9,
-) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, Path]:
-    steam_feature_cols, nintendo_feature_cols = get_platform_feature_columns(modeling_df)
+):
+
+    steam_feature_cols = get_platform_feature_columns(modeling_df)
+
     gaming_feature_cols = [
-        column_name
-        for column_name in sorted(set(steam_feature_cols + nintendo_feature_cols))
-        if pd.api.types.is_numeric_dtype(modeling_df[column_name])
+        col for col in steam_feature_cols
+        if pd.api.types.is_numeric_dtype(modeling_df[col])
     ]
 
     if not gaming_feature_cols:
         empty = pd.DataFrame()
-        return empty, empty, empty, empty, EDA_PLOTS_DIR / "correlation_heatmap_numeric.png"
-
-    has_steam_coverage = modeling_df[steam_feature_cols].notna().any(axis=1) if steam_feature_cols else pd.Series(False, index=modeling_df.index)
-    has_nintendo_coverage = modeling_df[nintendo_feature_cols].notna().any(axis=1) if nintendo_feature_cols else pd.Series(False, index=modeling_df.index)
-
-    correlation_frames = []
-    if steam_feature_cols:
-        correlation_frames.append(
-            build_feature_target_correlation_table(
-                modeling_df.loc[has_steam_coverage],
-                steam_feature_cols,
-                target_col,
-                "steam_covered",
-            )
+        return empty, empty, empty, empty, (
+            EDA_PLOTS_DIR / "correlation_heatmap_numeric.png"
         )
-    if nintendo_feature_cols:
-        correlation_frames.append(
-            build_feature_target_correlation_table(
-                modeling_df.loc[has_nintendo_coverage],
-                nintendo_feature_cols,
-                target_col,
-                "nintendo_covered",
-            )
-        )
-    gaming_target_corr = (
-        pd.concat(correlation_frames, ignore_index=True)
-        if correlation_frames
-        else pd.DataFrame(columns=["coverage_group", "feature", "n_complete_cases", "corr_with_target", "abs_corr_with_target"])
+
+    gaming_target_corr = build_feature_target_correlation_table(
+        modeling_df=modeling_df,
+        feature_cols=gaming_feature_cols,
+        target_col=target_col,
+        coverage_group="steam_only",
     )
 
     gaming_numeric_df = modeling_df[gaming_feature_cols].copy()
-    corr_matrix = gaming_numeric_df.corr(numeric_only=True)
+
+    corr_matrix = gaming_numeric_df.corr(
+        numeric_only=True
+    )
+
 
     high_pairs: list[dict[str, object]] = []
     corr_cols = list(corr_matrix.columns)
@@ -938,79 +1067,61 @@ def run_stage4_eda(modeling_df: pd.DataFrame, target_col: str = "affective_valen
 def main() -> None:
     ensure_output_dir()
 
-    # -------------------------------------------------------
-    # Load already processed tables
-    # -------------------------------------------------------
-
     print("Loading processed survey anchor table...")
     survey = pd.read_csv(PROCESS_SURVEY_ANCHOR_PATH)
+
+    print("Preparing daily survey context columns for V2...")
+    survey = prepare_survey_daily_for_v2(survey)
 
     print("Loading processed Steam features...")
     steam_features = pd.read_csv(PROCESS_STEAM_FEATURES_PATH)
 
-    print("Loading processed Nintendo features...")
-    nintendo_agg = pd.read_csv(PROCESS_NINTENDO_24H_PATH)
-
-    # -------------------------------------------------------
-    # Clean intake table
-    # -------------------------------------------------------
-
     print("Cleaning intake survey...")
     intake_clean = clean_intake_survey(INTAKE_SURVEY_PATH)
-
-    # -------------------------------------------------------
-    # Datetime formatting
-    # -------------------------------------------------------
 
     survey["survey_ts"] = pd.to_datetime(
         survey["survey_ts"],
         utc=True,
-        errors="coerce"
+        errors="coerce",
     )
 
     steam_features["survey_ts"] = pd.to_datetime(
         steam_features["survey_ts"],
         utc=True,
-        errors="coerce"
+        errors="coerce",
     )
 
-    nintendo_agg["survey_ts"] = pd.to_datetime(
-        nintendo_agg["survey_ts"],
-        utc=True,
-        errors="coerce"
-    )
-
-    # -------------------------------------------------------
-    # Merge all tables
-    # -------------------------------------------------------
-
-    print("Merging final modeling dataset V2...")
-
+    print("Merging final Steam-only modeling dataset V2...")
     modeling_merged = merge_modeling_dataset_v2(
         survey=survey,
         intake=intake_clean,
         steam_agg=steam_features,
-        nintendo_agg=nintendo_agg,
     )
 
-    # -------------------------------------------------------
-    # Select modeling columns
-    # -------------------------------------------------------
-
     modeling_df = select_modeling_columns_v2(modeling_merged)
-
-    # -------------------------------------------------------
-    # Save outputs
-    # -------------------------------------------------------
-
     modeling_df.to_csv(
         FINAL_DATASET_PATH,
         index=False,
-        compression="gzip"
+        compression="gzip",
     )
-
     print(f"Saved: {FINAL_DATASET_PATH}")
     print(f"Final dataset shape: {modeling_df.shape}")
+
+    print(
+        f"Rows with affective_valence: "
+        f"{modeling_df['affective_valence'].notna().sum():,}"
+    )
+
+    if "steam_minutes_24h" in modeling_df.columns:
+        print(
+            f"Rows with Steam features present: "
+            f"{modeling_df['steam_minutes_24h'].notna().sum():,}"
+        )
+
+        print(
+            f"Rows with non-zero Steam gameplay: "
+            f"{(modeling_df['steam_minutes_24h'] > 0).sum():,}"
+        )
 
 
 if __name__ == "__main__":

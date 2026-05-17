@@ -1,0 +1,46 @@
+feature_a,feature_b,corr,abs_corr
+geo_area_191.0,gender_agender,1,1
+geo_area_750.0,marital_status_Separated,1,1
+geo_area_836.0,political_party_Unaffiliated,1,1
+country_UK,country_US,-1,1
+geo_area_309,political_party_Center,1,1
+geo_area_308,"marital_status_Engaged, to be Married",1,1
+geo_area_293,employment_Prolific,1,1
+geo_area_286,"marital_status_Separated, intent to divorce, polyamorous relationship with another partner",1,1
+geo_area_277,employment_Self-Emloyed (variable hours)/disabled,1,1
+geo_area_252,"employment_self-employed, freelancer",1,1
+geo_area_228,political_party_Libertarian,1,1
+geo_area_193,"marital_status_In a relationship, not living together",1,1
+geo_area_068,gender_Prefer not to say,1,1
+marital_status_in a relationship,employment_Freelance/self-employed,1,1
+political_party_Socialist party,employment_Student working part time,1,1
+geo_area_e2,political_party_Liberal Democrats,1,1
+geo_area_NP26,employment_Long term illness,1,1
+geo_area_983,employment_Freelance/self-employed,1,1
+geo_area_912,marital_status_In long-term relationship,1,1
+geo_area_908,political_party_I dont pay enough attention to politics to know,1,1
+geo_area_704,political_party_no political affiliation,1,1
+geo_area_983,marital_status_in a relationship,1,1
+geo_area_617,political_party_Leftist,1,1
+geo_area_614,"marital_status_in relationship, never married",1,1
+geo_area_GU24,political_party_Reform UK,1,1
+geo_area_992.0,"marital_status_Long Term Relationship with a British Citizen, living separately",0.9746,0.9746
+self_reported_weekly_play,geo_area_800,-0.9695,0.9695
+weight,self_reported_weekly_play,0.9685,0.9685
+geo_area_600,employment_prefer not to say,0.9511,0.9511
+steam_minutes_24h,max_session_length_24h,0.9419,0.9419
+self_reported_weekly_play,political_party_Democratic Party,-0.9417,0.9417
+geo_area_385,employment_Streamer,0.9291,0.9291
+geo_area_933,political_party_Socialist,0.8943,0.8943
+geo_area_358,employment_disabled,0.8844,0.8844
+"edu_level_Graduate or professional degree (MA, MS, MBA, PhD, etc)",political_party_Liberal Democrats,0.866,0.866
+geo_area_e2,"edu_level_Graduate or professional degree (MA, MS, MBA, PhD, etc)",0.866,0.866
+self_reported_weekly_play,edu_level_Some college but no degree,-0.8551,0.8551
+edu_level_Prefer not to say,employment_prefer not to say,0.8545,0.8545
+geo_area_740,ethnicity_American Indian and Alaska Native alone,0.8525,0.8525
+age,self_reported_weekly_play,0.82,0.82
+geo_area_346,political_party_Apolitical,0.8162,0.8162
+self_reported_weekly_play,sleep_diary_day_type_Vacation day,-0.8144,0.8144
+geo_area_600,edu_level_Prefer not to say,0.8126,0.8126
+gender_Man,gender_Woman,-0.8064,0.8064
+geo_area_020,marital_status_Engaged,0.8061,0.8061

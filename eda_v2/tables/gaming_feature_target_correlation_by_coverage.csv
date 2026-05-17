@@ -1,8 +1,6 @@
 coverage_group,feature,n_complete_cases,corr_with_target,abs_corr_with_target
-nintendo_features,nintendo_session_count_24h,583,-0.0621,0.0621
-nintendo_features,nintendo_minutes_24h,583,-0.057,0.057
-nintendo_features,nintendo_unique_games_24h,583,0.0237,0.0237
-steam_features,session_count_24h,7571,-0.0491,0.0491
-steam_features,steam_unique_games_24h,7571,-0.0104,0.0104
-steam_features,steam_minutes_24h,7571,-0.0058,0.0058
-steam_features,max_session_length_24h,7571,0.0031,0.0031
+steam_only,max_session_length_24h,7516,0.0053,0.0053
+steam_only,session_count_24h,7516,-0.0513,0.0513
+steam_only,steam_minutes_24h,7516,-0.004,0.004
+steam_only,steam_unique_games_24h,7516,-0.0129,0.0129
+steam_only,steam_uses_family,17932,-0.0224,0.0224

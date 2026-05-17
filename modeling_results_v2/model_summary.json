@@ -1,0 +1,56 @@
+{
+  "data": {
+    "dataset_path": "D:\\DataScience_Scioety\\Master\\Block3\\Thesis\\Project\\open-play-1.1.0\\data\\raw\\clean\\modeling_dataset_V2_steam_subset.csv.gz",
+    "rows_after_cleaning": 7399,
+    "train_rows": 5919,
+    "test_rows": 1480,
+    "target_col": "affective_valence",
+    "time_col": "survey_ts",
+    "feature_cols": [
+      "age",
+      "gender",
+      "ethnicity",
+      "edu_level",
+      "marital_status",
+      "employment",
+      "played24hr",
+      "social_gaming_4",
+      "social_gaming_5",
+      "social_gaming_6",
+      "social_gaming_7",
+      "had_stress",
+      "sleep_diary_quality",
+      "sleep_diary_day_type",
+      "session_count_24h",
+      "steam_minutes_24h",
+      "steam_unique_games_24h"
+    ],
+    "split_method": "time-ordered 80/20"
+  },
+  "model_results": [
+    {
+      "model": "Ridge",
+      "mae": 15.3367,
+      "rmse": 18.7279,
+      "r2": 0.2782
+    },
+    {
+      "model": "RandomForest",
+      "mae": 14.2451,
+      "rmse": 17.7632,
+      "r2": 0.3506
+    },
+    {
+      "model": "XGBoost",
+      "mae": 14.2625,
+      "rmse": 17.7077,
+      "r2": 0.3547
+    },
+    {
+      "model": "SVM",
+      "mae": 15.8847,
+      "rmse": 19.6567,
+      "r2": 0.2048
+    }
+  ]
+}

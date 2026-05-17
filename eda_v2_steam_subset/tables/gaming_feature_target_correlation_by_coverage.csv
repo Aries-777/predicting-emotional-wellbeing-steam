@@ -1,0 +1,5 @@
+coverage_group,feature,n_complete_cases,corr_with_target,abs_corr_with_target
+steam_subset,session_count_24h,7516,-0.0513,0.0513
+steam_subset,steam_minutes_24h,7516,-0.004,0.004
+steam_subset,steam_unique_games_24h,7516,-0.0129,0.0129
+steam_subset,max_session_length_24h,7516,0.0053,0.0053

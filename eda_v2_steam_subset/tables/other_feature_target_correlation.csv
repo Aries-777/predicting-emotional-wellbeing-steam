@@ -1,0 +1,29 @@
+feature,feature_type,metric,n_complete_cases,association_value,abs_association_value,note
+geo_area,categorical,target_mean_range,7516,98.8333,98.8333,Difference between highest and lowest group mean affective_valence.
+political_party,categorical,target_mean_range,7491,83.4545,83.4545,Difference between highest and lowest group mean affective_valence.
+employment,categorical,target_mean_range,7503,83.4211,83.4211,Difference between highest and lowest group mean affective_valence.
+gender,categorical,target_mean_range,7516,68.5,68.5,Difference between highest and lowest group mean affective_valence.
+marital_status,categorical,target_mean_range,7516,51.0578,51.0578,Difference between highest and lowest group mean affective_valence.
+sleep_diary_quality,categorical,target_mean_range,7506,42.9881,42.9881,Difference between highest and lowest group mean affective_valence.
+edu_level,categorical,target_mean_range,7516,36.4006,36.4006,Difference between highest and lowest group mean affective_valence.
+ethnicity,categorical,target_mean_range,7426,34.399,34.399,Difference between highest and lowest group mean affective_valence.
+sleep_diary_day_type,categorical,target_mean_range,7506,5.9745,5.9745,Difference between highest and lowest group mean affective_valence.
+country,categorical,target_mean_range,7516,4.498,4.498,Difference between highest and lowest group mean affective_valence.
+self_reported_weekly_play,numeric,pearson_corr,74,0.2782,0.2782,
+had_stress,numeric,pearson_corr,7506,-0.2517,0.2517,
+dependents,numeric,pearson_corr,1188,0.1603,0.1603,
+care_children,numeric,pearson_corr,7516,0.1116,0.1116,
+care_disability,numeric,pearson_corr,7516,-0.0858,0.0858,
+height,numeric,pearson_corr,7012,0.0485,0.0485,
+weight,numeric,pearson_corr,7016,-0.0471,0.0471,
+social_gaming_7,numeric,pearson_corr,7516,-0.0451,0.0451,
+care_elderly,numeric,pearson_corr,7516,-0.0318,0.0318,
+age,numeric,pearson_corr,7516,0.031,0.031,
+social_gaming_5,numeric,pearson_corr,7516,-0.027,0.027,
+care_other,numeric,pearson_corr,7516,-0.0265,0.0265,
+social_gaming_6,numeric,pearson_corr,7516,0.0241,0.0241,
+care_none,numeric,pearson_corr,7516,-0.0204,0.0204,
+played24hr,numeric,pearson_corr,7509,-0.02,0.02,
+care_prefer_not_say,numeric,pearson_corr,7516,0.0193,0.0193,
+steam_uses_family,numeric,pearson_corr,7516,-0.0079,0.0079,
+social_gaming_4,numeric,pearson_corr,7516,-0.0002,0.0002,

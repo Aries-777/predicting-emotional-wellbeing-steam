@@ -1,0 +1,5 @@
+feature,variance,n_unique
+steam_unique_games_24h,0.8965053356550645,9
+session_count_24h,0.9036869301159747,7
+max_session_length_24h,40332.43286530669,756
+steam_minutes_24h,53599.20544459507,890

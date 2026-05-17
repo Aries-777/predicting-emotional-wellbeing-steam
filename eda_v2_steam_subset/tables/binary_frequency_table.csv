@@ -1,0 +1,14 @@
+column,count_0,count_1,count_missing,pct_0,pct_1,pct_missing
+steam_uses_family,7393,215,0,97.17,2.83,0.0
+care_children,6874,734,0,90.35,9.65,0.0
+care_elderly,7090,518,0,93.19,6.81,0.0
+care_disability,7333,275,0,96.39,3.61,0.0
+care_none,1619,5989,0,21.28,78.72,0.0
+care_prefer_not_say,7554,54,0,99.29,0.71,0.0
+care_other,7513,95,0,98.75,1.25,0.0
+played24hr,484,7094,30,6.36,93.24,0.39
+had_stress,6487,1086,35,85.27,14.27,0.46
+social_gaming_4,3266,4342,0,42.93,57.07,0.0
+social_gaming_5,5857,1751,0,76.98,23.02,0.0
+social_gaming_6,6021,1587,0,79.14,20.86,0.0
+social_gaming_7,5509,2099,0,72.41,27.59,0.0

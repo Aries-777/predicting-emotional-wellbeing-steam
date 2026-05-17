@@ -1,0 +1,532 @@
+feature,category,count,pct,is_rare_lt_1pct,is_rare_lt_5pct
+country,US,7538,99.0799,False,False
+country,UK,70,0.9201,True,True
+employment,Working full-time,2509,32.9784,False,False
+employment,Not currently employed,2124,27.918,False,False
+employment,Working part-time,1322,17.3764,False,False
+employment,Student,1236,16.2461,False,False
+employment,A homemaker or stay-at-home parent,119,1.5641,False,True
+employment,Self-employed,58,0.7624,True,True
+employment,Disabled,58,0.7624,True,True
+employment,Self Employed,27,0.3549,True,True
+employment,Self-Emloyed (variable hours)/disabled,25,0.3286,True,True
+employment,disabled,23,0.3023,True,True
+employment,prefer not to say,19,0.2497,True,True
+employment,Streamer,19,0.2497,True,True
+employment,"Seeking employment, but not currently employed",18,0.2366,True,True
+employment,<missing>,13,0.1709,True,True
+employment,Prolific,11,0.1446,True,True
+employment,Student working part time,10,0.1314,True,True
+employment,Freelance/self-employed,8,0.1052,True,True
+employment,Long term illness,3,0.0394,True,True
+employment,Gig work,2,0.0263,True,True
+employment,student and working part time,1,0.0131,True,True
+employment,Freelancer,1,0.0131,True,True
+employment,"self-employed, freelancer",1,0.0131,True,True
+employment,Student+Part time,1,0.0131,True,True
+ethnicity,White alone,4497,59.1088,False,False
+ethnicity,Asian alone,1038,13.6435,False,False
+ethnicity,Two or More Races,984,12.9338,False,False
+ethnicity,Black or African American alone,688,9.0431,False,False
+ethnicity,Some Other Race alone,271,3.562,False,True
+ethnicity,<missing>,90,1.183,False,True
+ethnicity,American Indian and Alaska Native alone,22,0.2892,True,True
+ethnicity,Native Hawaiian and Other Pacific Islander alone,18,0.2366,True,True
+gender,Man,5031,66.1278,False,False
+gender,Woman,1901,24.9869,False,False
+gender,Non-binary,650,8.5436,False,False
+gender,Bigender Trans Male,12,0.1577,True,True
+gender,trans woman,4,0.0526,True,True
+gender,agender,4,0.0526,True,True
+gender,Transgender Man,3,0.0394,True,True
+gender,Agender,2,0.0263,True,True
+gender,Prefer not to say,1,0.0131,True,True
+geo_area,606,103,1.3538,False,True
+geo_area,328,91,1.1961,False,True
+geo_area,782,86,1.1304,False,True
+geo_area,441,81,1.0647,False,True
+geo_area,775,79,1.0384,False,True
+geo_area,853,72,0.9464,True,True
+geo_area,986,70,0.9201,True,True
+geo_area,276,63,0.8281,True,True
+geo_area,957,63,0.8281,True,True
+geo_area,891,60,0.7886,True,True
+geo_area,112,59,0.7755,True,True
+geo_area,973,59,0.7755,True,True
+geo_area,923,59,0.7755,True,True
+geo_area,917,59,0.7755,True,True
+geo_area,945,59,0.7755,True,True
+geo_area,480,57,0.7492,True,True
+geo_area,900,56,0.7361,True,True
+geo_area,761,55,0.7229,True,True
+geo_area,331,53,0.6966,True,True
+geo_area,275,52,0.6835,True,True
+geo_area,787,51,0.6703,True,True
+geo_area,951,49,0.6441,True,True
+geo_area,327,49,0.6441,True,True
+geo_area,956,49,0.6441,True,True
+geo_area,240,48,0.6309,True,True
+geo_area,785,48,0.6309,True,True
+geo_area,152,47,0.6178,True,True
+geo_area,443,47,0.6178,True,True
+geo_area,70.0,46,0.6046,True,True
+geo_area,175,46,0.6046,True,True
+geo_area,146,46,0.6046,True,True
+geo_area,927,45,0.5915,True,True
+geo_area,371,45,0.5915,True,True
+geo_area,109,45,0.5915,True,True
+geo_area,774,44,0.5783,True,True
+geo_area,142.0,43,0.5652,True,True
+geo_area,150,42,0.5521,True,True
+geo_area,852,42,0.5521,True,True
+geo_area,481,42,0.5521,True,True
+geo_area,117,41,0.5389,True,True
+geo_area,630,41,0.5389,True,True
+geo_area,925,40,0.5258,True,True
+geo_area,980,40,0.5258,True,True
+geo_area,330.0,40,0.5258,True,True
+geo_area,604,40,0.5258,True,True
+geo_area,453,39,0.5126,True,True
+geo_area,442.0,38,0.4995,True,True
+geo_area,335,37,0.4863,True,True
+geo_area,727,37,0.4863,True,True
+geo_area,334,36,0.4732,True,True
+geo_area,018,36,0.4732,True,True
+geo_area,920.0,36,0.4732,True,True
+geo_area,115,36,0.4732,True,True
+geo_area,339,35,0.46,True,True
+geo_area,605,35,0.46,True,True
+geo_area,321,35,0.46,True,True
+geo_area,633,35,0.46,True,True
+geo_area,235,35,0.46,True,True
+geo_area,970,35,0.46,True,True
+geo_area,031,33,0.4338,True,True
+geo_area,207,32,0.4206,True,True
+geo_area,840,32,0.4206,True,True
+geo_area,184,32,0.4206,True,True
+geo_area,618.0,31,0.4075,True,True
+geo_area,959,31,0.4075,True,True
+geo_area,132,31,0.4075,True,True
+geo_area,220,31,0.4075,True,True
+geo_area,301,30,0.3943,True,True
+geo_area,646,30,0.3943,True,True
+geo_area,488.0,30,0.3943,True,True
+geo_area,325,30,0.3943,True,True
+geo_area,070,30,0.3943,True,True
+geo_area,23.0,30,0.3943,True,True
+geo_area,356,30,0.3943,True,True
+geo_area,479,30,0.3943,True,True
+geo_area,773,29,0.3812,True,True
+geo_area,524,29,0.3812,True,True
+geo_area,932,29,0.3812,True,True
+geo_area,380,29,0.3812,True,True
+geo_area,278,29,0.3812,True,True
+geo_area,920,29,0.3812,True,True
+geo_area,681,29,0.3812,True,True
+geo_area,113,29,0.3812,True,True
+geo_area,846,28,0.368,True,True
+geo_area,622,28,0.368,True,True
+geo_area,020,28,0.368,True,True
+geo_area,190,28,0.368,True,True
+geo_area,272,28,0.368,True,True
+geo_area,084,28,0.368,True,True
+geo_area,937,28,0.368,True,True
+geo_area,932.0,28,0.368,True,True
+geo_area,285,28,0.368,True,True
+geo_area,194.0,28,0.368,True,True
+geo_area,918.0,28,0.368,True,True
+geo_area,244,28,0.368,True,True
+geo_area,300,27,0.3549,True,True
+geo_area,194,27,0.3549,True,True
+geo_area,985,27,0.3549,True,True
+geo_area,618,27,0.3549,True,True
+geo_area,100,27,0.3549,True,True
+geo_area,731,27,0.3549,True,True
+geo_area,750,26,0.3417,True,True
+geo_area,023,26,0.3417,True,True
+geo_area,800,26,0.3417,True,True
+geo_area,531.0,26,0.3417,True,True
+geo_area,614,25,0.3286,True,True
+geo_area,250.0,25,0.3286,True,True
+geo_area,905,25,0.3286,True,True
+geo_area,349,25,0.3286,True,True
+geo_area,015,25,0.3286,True,True
+geo_area,277,25,0.3286,True,True
+geo_area,412,25,0.3286,True,True
+geo_area,400.0,25,0.3286,True,True
+geo_area,616,25,0.3286,True,True
+geo_area,308,25,0.3286,True,True
+geo_area,786,25,0.3286,True,True
+geo_area,027,25,0.3286,True,True
+geo_area,210,24,0.3155,True,True
+geo_area,114,24,0.3155,True,True
+geo_area,171,24,0.3155,True,True
+geo_area,700,24,0.3155,True,True
+geo_area,061,24,0.3155,True,True
+geo_area,456.0,23,0.3023,True,True
+geo_area,180,23,0.3023,True,True
+geo_area,500,23,0.3023,True,True
+geo_area,379,23,0.3023,True,True
+geo_area,330,23,0.3023,True,True
+geo_area,221,23,0.3023,True,True
+geo_area,912,23,0.3023,True,True
+geo_area,201,23,0.3023,True,True
+geo_area,612.0,22,0.2892,True,True
+geo_area,309,22,0.2892,True,True
+geo_area,720,22,0.2892,True,True
+geo_area,160,22,0.2892,True,True
+geo_area,991,22,0.2892,True,True
+geo_area,908,22,0.2892,True,True
+geo_area,548,22,0.2892,True,True
+geo_area,329,22,0.2892,True,True
+geo_area,895,22,0.2892,True,True
+geo_area,350,22,0.2892,True,True
+geo_area,385,22,0.2892,True,True
+geo_area,338,21,0.276,True,True
+geo_area,911,21,0.276,True,True
+geo_area,452,21,0.276,True,True
+geo_area,600,21,0.276,True,True
+geo_area,541,21,0.276,True,True
+geo_area,456,21,0.276,True,True
+geo_area,903,21,0.276,True,True
+geo_area,182,21,0.276,True,True
+geo_area,641,20,0.2629,True,True
+geo_area,462,20,0.2629,True,True
+geo_area,021,20,0.2629,True,True
+geo_area,352,20,0.2629,True,True
+geo_area,076,20,0.2629,True,True
+geo_area,992.0,20,0.2629,True,True
+geo_area,310,20,0.2629,True,True
+geo_area,587,20,0.2629,True,True
+geo_area,305,19,0.2497,True,True
+geo_area,751,19,0.2497,True,True
+geo_area,118,19,0.2497,True,True
+geo_area,368.0,19,0.2497,True,True
+geo_area,941,19,0.2497,True,True
+geo_area,292.0,19,0.2497,True,True
+geo_area,783.0,19,0.2497,True,True
+geo_area,750.0,19,0.2497,True,True
+geo_area,223,19,0.2497,True,True
+geo_area,112.0,19,0.2497,True,True
+geo_area,871,19,0.2497,True,True
+geo_area,358,18,0.2366,True,True
+geo_area,928,18,0.2366,True,True
+geo_area,921,18,0.2366,True,True
+geo_area,701.0,18,0.2366,True,True
+geo_area,229.0,18,0.2366,True,True
+geo_area,130.0,18,0.2366,True,True
+geo_area,913,18,0.2366,True,True
+geo_area,454.0,17,0.2234,True,True
+geo_area,436,17,0.2234,True,True
+geo_area,317,17,0.2234,True,True
+geo_area,474,17,0.2234,True,True
+geo_area,046,17,0.2234,True,True
+geo_area,996,17,0.2234,True,True
+geo_area,652,17,0.2234,True,True
+geo_area,613,17,0.2234,True,True
+geo_area,600.0,17,0.2234,True,True
+geo_area,301.0,17,0.2234,True,True
+geo_area,140.0,17,0.2234,True,True
+geo_area,958,17,0.2234,True,True
+geo_area,131,17,0.2234,True,True
+geo_area,740,16,0.2103,True,True
+geo_area,701,16,0.2103,True,True
+geo_area,450,16,0.2103,True,True
+geo_area,672.0,16,0.2103,True,True
+geo_area,448,16,0.2103,True,True
+geo_area,857,16,0.2103,True,True
+geo_area,260,16,0.2103,True,True
+geo_area,341.0,16,0.2103,True,True
+geo_area,608,16,0.2103,True,True
+geo_area,454,16,0.2103,True,True
+geo_area,465,15,0.1972,True,True
+geo_area,163,15,0.1972,True,True
+geo_area,73.0,15,0.1972,True,True
+geo_area,933,15,0.1972,True,True
+geo_area,952,15,0.1972,True,True
+geo_area,967,15,0.1972,True,True
+geo_area,342,15,0.1972,True,True
+geo_area,430,15,0.1972,True,True
+geo_area,88.0,15,0.1972,True,True
+geo_area,467,14,0.184,True,True
+geo_area,563,14,0.184,True,True
+geo_area,088,14,0.184,True,True
+geo_area,527,14,0.184,True,True
+geo_area,242,14,0.184,True,True
+geo_area,708,14,0.184,True,True
+geo_area,640.0,14,0.184,True,True
+geo_area,765,14,0.184,True,True
+geo_area,675,13,0.1709,True,True
+geo_area,721,13,0.1709,True,True
+geo_area,982,13,0.1709,True,True
+geo_area,894,13,0.1709,True,True
+geo_area,130,13,0.1709,True,True
+geo_area,935,13,0.1709,True,True
+geo_area,349.0,13,0.1709,True,True
+geo_area,386.0,13,0.1709,True,True
+geo_area,786.0,13,0.1709,True,True
+geo_area,705,13,0.1709,True,True
+geo_area,598,13,0.1709,True,True
+geo_area,050,12,0.1577,True,True
+geo_area,066,12,0.1577,True,True
+geo_area,290,12,0.1577,True,True
+geo_area,174,12,0.1577,True,True
+geo_area,479.0,12,0.1577,True,True
+geo_area,373,12,0.1577,True,True
+geo_area,215,12,0.1577,True,True
+geo_area,183.0,12,0.1577,True,True
+geo_area,300.0,12,0.1577,True,True
+geo_area,290.0,12,0.1577,True,True
+geo_area,104,12,0.1577,True,True
+geo_area,492,11,0.1446,True,True
+geo_area,293,11,0.1446,True,True
+geo_area,844,11,0.1446,True,True
+geo_area,322,11,0.1446,True,True
+geo_area,22.0,11,0.1446,True,True
+geo_area,981,11,0.1446,True,True
+geo_area,495,11,0.1446,True,True
+geo_area,926,11,0.1446,True,True
+geo_area,172,10,0.1314,True,True
+geo_area,813,10,0.1314,True,True
+geo_area,346,10,0.1314,True,True
+geo_area,934,10,0.1314,True,True
+geo_area,193,10,0.1314,True,True
+geo_area,294,10,0.1314,True,True
+geo_area,337.0,10,0.1314,True,True
+geo_area,116,10,0.1314,True,True
+geo_area,344,10,0.1314,True,True
+geo_area,770,9,0.1183,True,True
+geo_area,286,9,0.1183,True,True
+geo_area,486,9,0.1183,True,True
+geo_area,809,9,0.1183,True,True
+geo_area,907,9,0.1183,True,True
+geo_area,191,9,0.1183,True,True
+geo_area,731.0,9,0.1183,True,True
+geo_area,730,9,0.1183,True,True
+geo_area,940,9,0.1183,True,True
+geo_area,019,9,0.1183,True,True
+geo_area,954,9,0.1183,True,True
+geo_area,251,9,0.1183,True,True
+geo_area,062,9,0.1183,True,True
+geo_area,931,9,0.1183,True,True
+geo_area,283,9,0.1183,True,True
+geo_area,303,9,0.1183,True,True
+geo_area,917.0,9,0.1183,True,True
+geo_area,489,8,0.1052,True,True
+geo_area,029,8,0.1052,True,True
+geo_area,762,8,0.1052,True,True
+geo_area,554,8,0.1052,True,True
+geo_area,983,8,0.1052,True,True
+geo_area,672,8,0.1052,True,True
+geo_area,553.0,8,0.1052,True,True
+geo_area,689.0,8,0.1052,True,True
+geo_area,902,8,0.1052,True,True
+geo_area,265,8,0.1052,True,True
+geo_area,386,8,0.1052,True,True
+geo_area,173,8,0.1052,True,True
+geo_area,166,8,0.1052,True,True
+geo_area,945.0,7,0.092,True,True
+geo_area,212,7,0.092,True,True
+geo_area,hx5,7,0.092,True,True
+geo_area,186,7,0.092,True,True
+geo_area,TN35,7,0.092,True,True
+geo_area,395,7,0.092,True,True
+geo_area,E17,7,0.092,True,True
+geo_area,530,7,0.092,True,True
+geo_area,802,7,0.092,True,True
+geo_area,324,7,0.092,True,True
+geo_area,LS6,7,0.092,True,True
+geo_area,238,7,0.092,True,True
+geo_area,383.0,7,0.092,True,True
+geo_area,123,7,0.092,True,True
+geo_area,151,7,0.092,True,True
+geo_area,685,7,0.092,True,True
+geo_area,197,6,0.0789,True,True
+geo_area,389,6,0.0789,True,True
+geo_area,NR2,6,0.0789,True,True
+geo_area,674,6,0.0789,True,True
+geo_area,783,6,0.0789,True,True
+geo_area,378,6,0.0789,True,True
+geo_area,bn23,6,0.0789,True,True
+geo_area,273,6,0.0789,True,True
+geo_area,850,6,0.0789,True,True
+geo_area,030,6,0.0789,True,True
+geo_area,10.0,6,0.0789,True,True
+geo_area,992,6,0.0789,True,True
+geo_area,799.0,6,0.0789,True,True
+geo_area,630.0,5,0.0657,True,True
+geo_area,836.0,5,0.0657,True,True
+geo_area,427.0,5,0.0657,True,True
+geo_area,370,5,0.0657,True,True
+geo_area,208.0,5,0.0657,True,True
+geo_area,TA1,5,0.0657,True,True
+geo_area,531,5,0.0657,True,True
+geo_area,IG3,5,0.0657,True,True
+geo_area,493,5,0.0657,True,True
+geo_area,532,5,0.0657,True,True
+geo_area,482,5,0.0657,True,True
+geo_area,319.0,5,0.0657,True,True
+geo_area,953,5,0.0657,True,True
+geo_area,128.0,4,0.0526,True,True
+geo_area,477,4,0.0526,True,True
+geo_area,191.0,4,0.0526,True,True
+geo_area,280,4,0.0526,True,True
+geo_area,028,4,0.0526,True,True
+geo_area,247,4,0.0526,True,True
+geo_area,461,4,0.0526,True,True
+geo_area,427,4,0.0526,True,True
+geo_area,449,4,0.0526,True,True
+geo_area,138,4,0.0526,True,True
+geo_area,647,4,0.0526,True,True
+geo_area,562,4,0.0526,True,True
+geo_area,894.0,3,0.0394,True,True
+geo_area,NP26,3,0.0394,True,True
+geo_area,147.0,3,0.0394,True,True
+geo_area,n12,3,0.0394,True,True
+geo_area,549,3,0.0394,True,True
+geo_area,m13,3,0.0394,True,True
+geo_area,337,3,0.0394,True,True
+geo_area,843,3,0.0394,True,True
+geo_area,024,3,0.0394,True,True
+geo_area,627,3,0.0394,True,True
+geo_area,e2,3,0.0394,True,True
+geo_area,79.0,3,0.0394,True,True
+geo_area,704,3,0.0394,True,True
+geo_area,327.0,3,0.0394,True,True
+geo_area,554.0,3,0.0394,True,True
+geo_area,984.0,3,0.0394,True,True
+geo_area,711,3,0.0394,True,True
+geo_area,990,3,0.0394,True,True
+geo_area,678,3,0.0394,True,True
+geo_area,125,3,0.0394,True,True
+geo_area,510,3,0.0394,True,True
+geo_area,631.0,3,0.0394,True,True
+geo_area,IV2,3,0.0394,True,True
+geo_area,177,3,0.0394,True,True
+geo_area,460,3,0.0394,True,True
+geo_area,930,2,0.0263,True,True
+geo_area,591,2,0.0263,True,True
+geo_area,085,2,0.0263,True,True
+geo_area,922,2,0.0263,True,True
+geo_area,989,2,0.0263,True,True
+geo_area,547,2,0.0263,True,True
+geo_area,439,2,0.0263,True,True
+geo_area,81.0,2,0.0263,True,True
+geo_area,306.0,2,0.0263,True,True
+geo_area,285.0,2,0.0263,True,True
+geo_area,442,2,0.0263,True,True
+geo_area,60.0,2,0.0263,True,True
+geo_area,334.0,2,0.0263,True,True
+geo_area,452.0,2,0.0263,True,True
+geo_area,081,2,0.0263,True,True
+geo_area,12.0,2,0.0263,True,True
+geo_area,841,2,0.0263,True,True
+geo_area,376,2,0.0263,True,True
+geo_area,749,2,0.0263,True,True
+geo_area,777,2,0.0263,True,True
+geo_area,295,2,0.0263,True,True
+geo_area,279,2,0.0263,True,True
+geo_area,215.0,2,0.0263,True,True
+geo_area,GU24,2,0.0263,True,True
+geo_area,271,2,0.0263,True,True
+geo_area,275.0,2,0.0263,True,True
+geo_area,703.0,2,0.0263,True,True
+geo_area,814.0,2,0.0263,True,True
+geo_area,328.0,2,0.0263,True,True
+geo_area,228,1,0.0131,True,True
+geo_area,068,1,0.0131,True,True
+geo_area,103,1,0.0131,True,True
+geo_area,946,1,0.0131,True,True
+geo_area,323,1,0.0131,True,True
+geo_area,147,1,0.0131,True,True
+geo_area,158,1,0.0131,True,True
+geo_area,144,1,0.0131,True,True
+geo_area,DN35,1,0.0131,True,True
+geo_area,640,1,0.0131,True,True
+geo_area,NG4,1,0.0131,True,True
+geo_area,754,1,0.0131,True,True
+geo_area,924,1,0.0131,True,True
+geo_area,tn12,1,0.0131,True,True
+geo_area,778,1,0.0131,True,True
+geo_area,111,1,0.0131,True,True
+geo_area,440,1,0.0131,True,True
+geo_area,080,1,0.0131,True,True
+geo_area,851,1,0.0131,True,True
+geo_area,252,1,0.0131,True,True
+geo_area,313,1,0.0131,True,True
+geo_area,760,1,0.0131,True,True
+geo_area,306,1,0.0131,True,True
+geo_area,320,1,0.0131,True,True
+geo_area,736,1,0.0131,True,True
+geo_area,785.0,1,0.0131,True,True
+geo_area,326,1,0.0131,True,True
+geo_area,832,1,0.0131,True,True
+geo_area,919,1,0.0131,True,True
+geo_area,901,1,0.0131,True,True
+geo_area,658,1,0.0131,True,True
+geo_area,362.0,1,0.0131,True,True
+geo_area,840.0,1,0.0131,True,True
+geo_area,808,1,0.0131,True,True
+geo_area,314,1,0.0131,True,True
+geo_area,067,1,0.0131,True,True
+geo_area,339.0,1,0.0131,True,True
+geo_area,490,1,0.0131,True,True
+geo_area,617,1,0.0131,True,True
+geo_area,490.0,1,0.0131,True,True
+geo_area,14.0,1,0.0131,True,True
+marital_status,"Single, never married",5582,73.3701,False,False
+marital_status,Married,1005,13.2098,False,False
+marital_status,In a domestic partnership or civil union,681,8.9511,False,False
+marital_status,Prefer not to say,58,0.7624,True,True
+marital_status,Divorced,50,0.6572,True,True
+marital_status,Engaged,43,0.5652,True,True
+marital_status,Long term relationship,29,0.3812,True,True
+marital_status,"Engaged, to be Married",25,0.3286,True,True
+marital_status,"in relationship, never married",25,0.3286,True,True
+marital_status,In long-term relationship,23,0.3023,True,True
+marital_status,"Long Term Relationship with a British Citizen, living separately",19,0.2497,True,True
+marital_status,Separated,19,0.2497,True,True
+marital_status,living with significant other,17,0.2234,True,True
+marital_status,"In a relationship, not living together",10,0.1314,True,True
+marital_status,"Separated, intent to divorce, polyamorous relationship with another partner",9,0.1183,True,True
+marital_status,in a relationship,8,0.1052,True,True
+marital_status,In a relationship,5,0.0657,True,True
+political_party,Democratic Party,3756,49.3691,False,False
+political_party,Independent,2576,33.8591,False,False
+political_party,Republican Party,755,9.9238,False,False
+political_party,Prefer not to say,229,3.01,False,True
+political_party,Leftist/Green/Progressive,27,0.3549,True,True
+political_party,<missing>,25,0.3286,True,True
+political_party,socialist,25,0.3286,True,True
+political_party,Green or Socialist,24,0.3155,True,True
+political_party,Green Party of England and Wales,23,0.3023,True,True
+political_party,I dont pay enough attention to politics to know,22,0.2892,True,True
+political_party,Labour Party / Co-operative Party,22,0.2892,True,True
+political_party,Center,22,0.2892,True,True
+political_party,No affiliation / Independent,19,0.2497,True,True
+political_party,Apolitical,15,0.1972,True,True
+political_party,Peace and Freedom/Socialist,12,0.1577,True,True
+political_party,Socialist,12,0.1577,True,True
+political_party,leftist,12,0.1577,True,True
+political_party,Socialist party,10,0.1314,True,True
+political_party,moderate,6,0.0789,True,True
+political_party,Unaffiliated,5,0.0657,True,True
+political_party,no political affiliation,3,0.0394,True,True
+political_party,Liberal Democrats,3,0.0394,True,True
+political_party,Reform UK,2,0.0263,True,True
+political_party,Libertarian,1,0.0131,True,True
+political_party,Leftist,1,0.0131,True,True
+political_party,libertarian,1,0.0131,True,True
+sleep_diary_day_type,Regular work day,3071,40.3654,False,False
+sleep_diary_day_type,Regular day off,2794,36.7245,False,False
+sleep_diary_day_type,Weekend,1015,13.3412,False,False
+sleep_diary_day_type,Other (please specify):,326,4.285,False,True
+sleep_diary_day_type,Holiday,194,2.5499,False,True
+sleep_diary_day_type,Vacation day,168,2.2082,False,True
+sleep_diary_day_type,<missing>,40,0.5258,True,True
+sleep_diary_quality,Fair,2674,35.1472,False,False
+sleep_diary_quality,Good,2513,33.031,False,False
+sleep_diary_quality,Poor,1294,17.0084,False,False
+sleep_diary_quality,Very good,658,8.6488,False,False
+sleep_diary_quality,Very poor,429,5.6388,False,False
+sleep_diary_quality,<missing>,40,0.5258,True,True

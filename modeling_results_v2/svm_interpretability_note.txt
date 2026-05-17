@@ -1,0 +1,1 @@
+SVM with RBF kernel does not provide direct coefficients or feature_importances_. Use permutation importance or SHAP-like model-agnostic methods if SVM interpretability is needed.
