@@ -1,0 +1,58 @@
+{
+  "cv_strategy": "TimeSeriesSplit(n_splits=5)",
+  "scoring": "neg_root_mean_squared_error",
+  "train_rows": 5919,
+  "test_rows": 1480,
+  "models": [
+    {
+      "model": "Ridge",
+      "best_params": {
+        "alpha": 10.0
+      },
+      "best_cv_rmse": 18.8005,
+      "test_mae": 15.3511,
+      "test_rmse": 18.7249,
+      "test_r2": 0.2784
+    },
+    {
+      "model": "RandomForest",
+      "best_params": {
+        "max_depth": 20,
+        "max_features": "sqrt",
+        "min_samples_leaf": 1,
+        "n_estimators": 500
+      },
+      "best_cv_rmse": 17.0552,
+      "test_mae": 13.9546,
+      "test_rmse": 17.3191,
+      "test_r2": 0.3827
+    },
+    {
+      "model": "XGBoost",
+      "best_params": {
+        "colsample_bytree": 0.7,
+        "learning_rate": 0.01,
+        "max_depth": 8,
+        "n_estimators": 500,
+        "subsample": 0.7
+      },
+      "best_cv_rmse": 17.2793,
+      "test_mae": 13.9842,
+      "test_rmse": 17.3289,
+      "test_r2": 0.382
+    },
+    {
+      "model": "SVM",
+      "best_params": {
+        "C": 100.0,
+        "epsilon": 0.5,
+        "gamma": "auto",
+        "kernel": "rbf"
+      },
+      "best_cv_rmse": 18.5144,
+      "test_mae": 14.9336,
+      "test_rmse": 18.4621,
+      "test_r2": 0.2985
+    }
+  ]
+}

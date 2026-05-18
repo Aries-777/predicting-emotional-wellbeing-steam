@@ -1,0 +1,5 @@
+model,best_cv_rmse,best_alpha,test_mae,test_rmse,test_r2,best_max_depth,best_max_features,best_min_samples_leaf,best_n_estimators,best_colsample_bytree,best_learning_rate,best_subsample,best_C,best_epsilon,best_gamma,best_kernel
+RandomForest,17.0552,,13.9546,17.3191,0.3827,20.0,sqrt,1.0,500.0,,,,,,,
+XGBoost,17.2793,,13.9842,17.3289,0.382,8.0,,,500.0,0.7,0.01,0.7,,,,
+SVM,18.5144,,14.9336,18.4621,0.2985,,,,,,,,100.0,0.5,auto,rbf
+Ridge,18.8005,10.0,15.3511,18.7249,0.2784,,,,,,,,,,,
