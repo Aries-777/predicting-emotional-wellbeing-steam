@@ -1,0 +1,5 @@
+group,model,train_rows,test_rows,mae,rmse,r2
+man,RandomForest,3924,981,14.086,17.45,0.409
+man,XGBoost,3924,981,14.228,17.643,0.396
+woman,XGBoost,1474,369,13.0,16.235,0.295
+woman,RandomForest,1474,369,13.475,16.396,0.281

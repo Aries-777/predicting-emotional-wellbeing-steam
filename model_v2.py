@@ -1,11 +1,8 @@
 from __future__ import annotations
-
 from pathlib import Path
-
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-
 from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.impute import SimpleImputer
@@ -17,15 +14,12 @@ from sklearn.model_selection import GridSearchCV
 from sklearn.svm import SVR
 from xgboost import XGBRegressor
 
-
-
 PROJECT_DIR = Path(__file__).resolve().parent
 CLEAN_DIR = PROJECT_DIR / "open-play-1.1.0" / "data" / "raw" / "clean"
 DATA_PATH = CLEAN_DIR / "modeling_dataset_V2_steam_subset.csv.gz"
-
 RESULT_DIR = PROJECT_DIR / "modeling_results_v2"
 RESULT_DIR.mkdir(parents=True, exist_ok=True)
-
+MODELING_STEAM_PATH = PROJECT_DIR / "modeling_steam.csv.gz"
 TARGET_COL = "affective_valence"
 TIME_COL = "survey_ts"
 RANDOM_STATE = 42
@@ -36,7 +30,6 @@ STEAM_FEATURES = [
     "steam_minutes_24h",
     "steam_unique_games_24h",
 ]
-
 DEMOGRAPHIC_FEATURES = [
     "age",
     "gender",
@@ -45,7 +38,6 @@ DEMOGRAPHIC_FEATURES = [
     "marital_status",
     "employment",
 ]
-
 CONTEXTUAL_FEATURES = [
     "played24hr",
     "had_stress",
@@ -56,8 +48,91 @@ CONTEXTUAL_FEATURES = [
     "social_gaming_6",
     "social_gaming_7",
 ]
-
 FEATURE_COLS = DEMOGRAPHIC_FEATURES + CONTEXTUAL_FEATURES + STEAM_FEATURES
+
+
+def prettify_label(text: str) -> str:
+    return str(text).replace("_", " ")
+
+
+def safe_file_token(text: str) -> str:
+    return str(text).strip().lower().replace(" ", "-").replace("_", "-")
+
+
+def round_numeric_df(df: pd.DataFrame, digits: int = 3) -> pd.DataFrame:
+    out = df.copy()
+    num_cols = out.select_dtypes(include=[np.number]).columns
+    out.loc[:, num_cols] = out.loc[:, num_cols].round(digits)
+    return out
+
+
+def save_top10_feature_importance_plot(
+    importance_df: pd.DataFrame,
+    model_name: str,
+    output_dir: Path,
+) -> None:
+    top10 = importance_df.nlargest(10, "importance").copy()
+    top10["feature_pretty"] = top10["feature"].map(prettify_label)
+    top10 = top10.sort_values("importance", ascending=False).reset_index(drop=True)
+
+    if model_name == "RandomForest":
+        title = "Top 10 Random Forest Feature Importance"
+    else:
+        title = "Top 10 XGBoost Feature Importance"
+
+    fig, ax = plt.subplots(figsize=(10, 6))
+    bars = ax.barh(
+        top10["feature_pretty"],
+        top10["importance"],
+        color="#5B84B1",
+        edgecolor="none",
+        height=0.7,
+    )
+    ax.invert_yaxis()
+
+    ax.set_xlabel("Feature Importance", fontsize=13)
+    ax.set_title(title, fontsize=15, pad=10)
+    ax.tick_params(axis="both", labelsize=12)
+    ax.grid(axis="x", linestyle="--", alpha=0.25)
+
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+
+    max_importance = float(top10["importance"].max()) if not top10.empty else 0.0
+    ax.set_xlim(0, max_importance * 1.18 if max_importance > 0 else 1.0)
+
+    labels = [f"{v:.3f}" for v in top10["importance"].tolist()]
+    ax.bar_label(bars, labels=labels, padding=3, fontsize=11)
+
+    fig.patch.set_facecolor("white")
+    ax.set_facecolor("white")
+    plt.tight_layout()
+    plt.savefig(
+        output_dir / f"top10-{safe_file_token(model_name)}-feature-importance.png",
+        dpi=300,
+        bbox_inches="tight",
+        facecolor="white",
+    )
+    plt.close()
+
+
+def style_thesis_axis(ax: plt.Axes, xlabel: str, ylabel: str, title: str) -> None:
+    ax.set_xlabel(xlabel, fontsize=12)
+    ax.set_ylabel(ylabel, fontsize=12)
+    ax.set_title(title, fontsize=14, pad=10)
+    ax.tick_params(axis="both", labelsize=11)
+    ax.grid(alpha=0.25, linestyle="--")
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.set_facecolor("white")
+
+
+def save_thesis_figure(fig: plt.Figure, path: Path) -> None:
+    fig.patch.set_facecolor("white")
+    fig.tight_layout()
+    fig.savefig(path, dpi=300, bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+
 
 def merge_rare_categories(
     series: pd.Series,
@@ -65,48 +140,20 @@ def merge_rare_categories(
 ) -> pd.Series:
 
     freq = series.value_counts(normalize=True, dropna=True)
-
     rare_levels = freq[freq < min_pct].index
-
     return series.where(~series.isin(rare_levels), other="Other")
 
 def load_steam_subset() -> pd.DataFrame:
     df = pd.read_csv(DATA_PATH)
-
     if "survey_ts" in df.columns:
         df["survey_ts"] = pd.to_datetime(df["survey_ts"], utc=True, errors="coerce")
-
-    missing_cols = [col for col in [TARGET_COL] + FEATURE_COLS if col not in df.columns]
-    if missing_cols:
-        raise ValueError(f"Missing expected columns: {missing_cols}")
-
-    # Steam subset: keep rows where Steam aggregated features exist.
-    # This keeps both gameplay > 0 and valid zero-gameplay rows if they are present.
+    required_cols = ["pid", TIME_COL, TARGET_COL, *FEATURE_COLS]
+    required_cols = list(dict.fromkeys(required_cols))
+    df = df[required_cols].copy()
     df = df.dropna(subset=STEAM_FEATURES, how="all").copy()
-
-    # Need target for supervised learning.
     df = df.dropna(subset=[TARGET_COL]).copy()
-
-        # --------------------------------------------------
-    # Remove unused columns if still present
-    # --------------------------------------------------
-
-    drop_cols = [
-        "max_session_length_24h",
-        "self_reported_weekly_play",
-        "dependents",
-        "geo_area",
-        "political_party",
-    ]
-
-    existing_drop_cols = [col for col in drop_cols if col in df.columns]
-
-    df = df.drop(columns=existing_drop_cols)
-
-    # --------------------------------------------------
-    # Gender
-    # --------------------------------------------------
-
+  
+    # Gender processing
     if "gender" in df.columns:
         df["gender"] = (
             df["gender"]
@@ -120,51 +167,34 @@ def load_steam_subset() -> pd.DataFrame:
         )
 
         gender_freq = df["gender"].value_counts(normalize=True)
-
         rare_gender = gender_freq[gender_freq < 0.01].index
-
         df["gender"] = df["gender"].replace(dict.fromkeys(rare_gender, "Other"))
 
-    # --------------------------------------------------
-    # Ethnicity
-    # --------------------------------------------------
-
+    # Ethnicity processing
     if "ethnicity" in df.columns:
         df["ethnicity"] = merge_rare_categories(df["ethnicity"])
 
-    # --------------------------------------------------
-    # Employment
-    # --------------------------------------------------
-
+    # Employment processing
     if "employment" in df.columns:
         df["employment"] = merge_rare_categories(df["employment"])
 
-    # --------------------------------------------------
-    # Marital status
-    # --------------------------------------------------
-
+    # Marital status processing
     if "marital_status" in df.columns:
         df["marital_status"] = merge_rare_categories(df["marital_status"])
 
-    # --------------------------------------------------
     # Education regrouping
-    # --------------------------------------------------
-
     if "edu_level" in df.columns:
-
         bachelor_plus = [
             "Bachelor’s degree",
             "Master’s degree, professional degree,",
             "Graduate or professional degree (MA,",
             "University Bachelors Degree",
         ]
-
         some_college = [
             "Some college but no degree",
             "Associate degree",
             "Some University but no degree",
         ]
-
         highschool_lower = [
             "High school graduate or equivalent",
             "Less than a high school diploma or e",
@@ -173,29 +203,20 @@ def load_steam_subset() -> pd.DataFrame:
         ]
 
         def recode_edu(x):
-
             if pd.isna(x):
                 return "Other"
-
             if x in bachelor_plus:
                 return "Bachelor_or_above"
-
             if x in some_college:
                 return "Some_college_or_associate"
-
             if x in highschool_lower:
                 return "High_school_or_lower"
-
             return "Other"
-
         df["edu_level"] = df["edu_level"].apply(recode_edu)
 
-    # --------------------------------------------------
-    # Sleep day type
-    # --------------------------------------------------
-
+  
+    # Sleep day type processing
     if "sleep_diary_day_type" in df.columns:
-
         df["sleep_diary_day_type"] = (
             df["sleep_diary_day_type"]
             .replace(
@@ -205,53 +226,39 @@ def load_steam_subset() -> pd.DataFrame:
             )
         )
 
-    # --------------------------------------------------
+
     # Drop remaining missing rows
-    # --------------------------------------------------
-
     rows_before_dropna = len(df)
-
     df = df.dropna(subset=FEATURE_COLS + [TARGET_COL]).copy()
-
     rows_after_dropna = len(df)
-
     print("\nRows removed due to missing values:")
     print(rows_before_dropna - rows_after_dropna)
 
-    # Optional: sort by time for time-ordered split.
-    if "survey_ts" in df.columns:
-        df = df.sort_values("survey_ts").reset_index(drop=True)
-    else:
-        df = df.reset_index(drop=True)
-
+    # sort by time for time-ordered splitting later
+    df = df.sort_values("survey_ts").reset_index(drop=True)
     return df
-
 
 def build_preprocessor(df: pd.DataFrame) -> ColumnTransformer:
     numeric_features = [
         col for col in FEATURE_COLS
         if pd.api.types.is_numeric_dtype(df[col])
     ]
-
     categorical_features = [
         col for col in FEATURE_COLS
         if col not in numeric_features
     ]
-
     numeric_pipeline = Pipeline(
         steps=[
             ("imputer", SimpleImputer(strategy="median")),
             ("scaler", StandardScaler()),
         ]
     )
-
     categorical_pipeline = Pipeline(
         steps=[
             ("imputer", SimpleImputer(strategy="most_frequent")),
             ("onehot", OneHotEncoder(handle_unknown="ignore", sparse_output=False)),
         ]
     )
-
     preprocessor = ColumnTransformer(
         transformers=[
             ("numeric", numeric_pipeline, numeric_features),
@@ -259,12 +266,11 @@ def build_preprocessor(df: pd.DataFrame) -> ColumnTransformer:
         ],
         remainder="drop",
     )
-
     return preprocessor
+
 def extract_ridge_coefficients(model: Pipeline) -> pd.DataFrame:
     feature_names = get_transformed_feature_names(model)
     ridge = model.named_steps["model"]
-
     coef_df = pd.DataFrame(
         {
             "feature": feature_names,
@@ -272,14 +278,12 @@ def extract_ridge_coefficients(model: Pipeline) -> pd.DataFrame:
             "abs_coefficient": np.abs(ridge.coef_),
         }
     ).sort_values("abs_coefficient", ascending=False)
-
     return coef_df.reset_index(drop=True)
 
 
 def extract_tree_importance(model: Pipeline, model_name: str) -> pd.DataFrame:
     feature_names = get_transformed_feature_names(model)
     tree_model = model.named_steps["model"]
-
     importance_df = pd.DataFrame(
         {
             "model": model_name,
@@ -287,32 +291,34 @@ def extract_tree_importance(model: Pipeline, model_name: str) -> pd.DataFrame:
             "importance": tree_model.feature_importances_,
         }
     ).sort_values("importance", ascending=False)
-
     return importance_df.reset_index(drop=True)
+
 
 def get_transformed_feature_names(pipeline: Pipeline) -> list[str]:
     preprocessor = pipeline.named_steps["preprocessor"]
     feature_names = preprocessor.get_feature_names_out()
     return [name.replace("numeric__", "").replace("categorical__", "") for name in feature_names]
 
+
 def evaluate_model(name: str, model: Pipeline, X_test: pd.DataFrame, y_test: pd.Series) -> dict[str, float | str]:
     y_pred = model.predict(X_test)
-
     rmse = np.sqrt(mean_squared_error(y_test, y_pred))
-
     return {
         "model": name,
-        "mae": round(mean_absolute_error(y_test, y_pred), 4),
-        "rmse": round(float(rmse), 4),
-        "r2": round(r2_score(y_test, y_pred), 4),
+        "mae": round(mean_absolute_error(y_test, y_pred), 3),
+        "rmse": round(float(rmse), 3),
+        "r2": round(r2_score(y_test, y_pred), 3),
     }
+
+
 def safe_model_name(model_name: str) -> str:
     return (
         model_name
         .lower()
-        .replace(" ", "_")
-        .replace("-", "_")
+        .replace(" ", "-")
+        .replace("_", "-")
     )
+
 
 def make_error_analysis(
     test_df: pd.DataFrame,
@@ -323,7 +329,6 @@ def make_error_analysis(
 ) -> None:
     error_df = test_df.copy()
     error_df["y_true"] = y_test.values
-
     for model_name, preds in predictions.items():
         pred_col = f"{model_name}_pred"
         residual_col = f"{model_name}_residual"
@@ -332,9 +337,7 @@ def make_error_analysis(
         error_df[pred_col] = preds
         error_df[residual_col] = error_df["y_true"] - error_df[pred_col]
         error_df[abs_error_col] = error_df[residual_col].abs()
-
-    error_cols = [TIME_COL, TARGET_COL, "y_true"]
-
+    error_cols = [col for col in ["pid", TIME_COL, TARGET_COL, "y_true"] if col in error_df.columns]
     for model_name in predictions:
         error_cols.extend(
             [
@@ -343,21 +346,16 @@ def make_error_analysis(
                 f"{model_name}_abs_error",
             ]
         )
-
     error_cols += feature_cols
     error_cols = [col for col in error_cols if col in error_df.columns]
-
-    error_df[error_cols].to_csv(
+    round_numeric_df(error_df[error_cols]).to_csv(
         output_dir / "error_analysis_test_set.csv",
         index=False,
     )
-
     error_summary_rows = []
-
     for model_name in predictions:
         residual_col = f"{model_name}_residual"
         abs_error_col = f"{model_name}_abs_error"
-
         error_summary_rows.append(
             {
                 "model": model_name,
@@ -370,45 +368,36 @@ def make_error_analysis(
                 "max_residual": error_df[residual_col].max(),
             }
         )
-
     error_summary = pd.DataFrame(error_summary_rows)
-    error_summary.to_csv(output_dir / "error_summary.csv", index=False)
-
+    round_numeric_df(error_summary).to_csv(output_dir / "error_summary.csv", index=False)
     error_df["valence_bin"] = pd.cut(
         error_df["y_true"],
         bins=[0, 30, 70, 100],
-        labels=["low_valence_0_30", "mid_valence_30_70", "high_valence_70_100"],
+        labels=["Low Valence 0 to 30", "Mid Valence 30 to 70", "High Valence 70 to 100"],
         include_lowest=True,
     )
-
     agg_dict = {
         "n": ("y_true", "size"),
         "y_true_mean": ("y_true", "mean"),
     }
-
     for model_name in predictions:
         agg_dict[f"{model_name}_pred_mean"] = (f"{model_name}_pred", "mean")
         agg_dict[f"{model_name}_mean_residual"] = (f"{model_name}_residual", "mean")
         agg_dict[f"{model_name}_mae"] = (f"{model_name}_abs_error", "mean")
-
     error_by_valence = (
         error_df.groupby("valence_bin", observed=False)
         .agg(**agg_dict)
         .reset_index()
     )
-
-    error_by_valence.to_csv(
+    round_numeric_df(error_by_valence).to_csv(
         output_dir / "error_by_valence_bin.csv",
         index=False,
     )
-
     numeric_feature_cols = [
         col for col in feature_cols
         if col in error_df.columns and pd.api.types.is_numeric_dtype(error_df[col])
     ]
-
     feature_error_tables = []
-
     for feature in numeric_feature_cols:
         try:
             error_df[f"{feature}_bin"] = pd.qcut(
@@ -443,7 +432,7 @@ def make_error_analysis(
         feature_error_tables.append(feature_table)
 
     if feature_error_tables:
-        pd.concat(feature_error_tables, ignore_index=True).to_csv(
+        round_numeric_df(pd.concat(feature_error_tables, ignore_index=True)).to_csv(
             output_dir / "error_by_feature_bins.csv",
             index=False,
         )
@@ -453,43 +442,69 @@ def make_error_analysis(
         residual_col = f"{model_name}_residual"
         abs_error_col = f"{model_name}_abs_error"
 
-        plt.figure(figsize=(7, 5))
-        plt.scatter(error_df["y_true"], error_df[pred_col], alpha=0.4)
-        plt.xlabel("Actual affective_valence")
-        plt.ylabel("Predicted affective_valence")
-        plt.title(f"Actual vs Predicted: {model_name}")
-        plt.savefig(
+        fig, ax = plt.subplots(figsize=(8.5, 5.4))
+        ax.scatter(
+            error_df["y_true"],
+            error_df[pred_col],
+            alpha=0.45,
+            color="#4C78A8",
+            edgecolors="none",
+            s=22,
+        )
+        x_min = float(np.nanmin(error_df["y_true"]))
+        x_max = float(np.nanmax(error_df["y_true"]))
+        ax.plot([x_min, x_max], [x_min, x_max], linestyle=":", color="black", linewidth=1)
+        style_thesis_axis(
+            ax,
+            xlabel="Actual affective valence",
+            ylabel="Predicted affective valence",
+            title=f"Actual vs Predicted: {model_name}",
+        )
+        save_thesis_figure(
+            fig,
             output_dir / f"{safe_model_name(model_name)}_actual_vs_predicted.png",
-            dpi=300,
-            bbox_inches="tight",
         )
-        plt.close()
 
-        plt.figure(figsize=(7, 5))
-        plt.scatter(error_df["y_true"], error_df[residual_col], alpha=0.4)
-        plt.axhline(0, linestyle="--")
-        plt.xlabel("Actual affective_valence")
-        plt.ylabel("Residual (actual - predicted)")
-        plt.title(f"Residual vs Actual Target: {model_name}")
-        plt.savefig(
-            f"{safe_model_name(model_name)}_residual_vs_actual.png",
-            dpi=300,
-            bbox_inches="tight",
+        fig, ax = plt.subplots(figsize=(8.5, 5.4))
+        ax.scatter(
+            error_df["y_true"],
+            error_df[residual_col],
+            alpha=0.45,
+            color="#F28E2B",
+            edgecolors="none",
+            s=22,
         )
-        plt.close()
+        ax.axhline(0, linestyle="--", color="black", linewidth=1)
+        style_thesis_axis(
+            ax,
+            xlabel="Actual affective valence",
+            ylabel="Residual (actual - predicted)",
+            title=f"Residual vs Actual Target: {model_name}",
+        )
+        save_thesis_figure(
+            fig,
+            output_dir / f"{safe_model_name(model_name)}_residual_vs_actual.png",
+        )
 
-        plt.figure(figsize=(7, 5))
-        plt.hist(error_df[residual_col].dropna(), bins=30)
-        plt.axvline(0, linestyle="--")
-        plt.xlabel("Residual (actual - predicted)")
-        plt.ylabel("Count")
-        plt.title(f"Residual Distribution: {model_name}")
-        plt.savefig(
+        fig, ax = plt.subplots(figsize=(8.5, 5.4))
+        ax.hist(
+            error_df[residual_col].dropna(),
+            bins=30,
+            color="#59A14F",
+            edgecolor="white",
+            alpha=0.9,
+        )
+        ax.axvline(0, linestyle="--", color="black", linewidth=1)
+        style_thesis_axis(
+            ax,
+            xlabel="Residual (actual - predicted)",
+            ylabel="Count",
+            title=f"Residual Distribution: {model_name}",
+        )
+        save_thesis_figure(
+            fig,
             output_dir / f"{safe_model_name(model_name)}_residual_distribution.png",
-            dpi=300,
-            bbox_inches="tight",
         )
-        plt.close()
 
     if TIME_COL in error_df.columns:
         error_df[TIME_COL] = pd.to_datetime(error_df[TIME_COL], utc=True, errors="coerce")
@@ -498,41 +513,56 @@ def make_error_analysis(
         for model_name in predictions:
             abs_error_col = f"{model_name}_abs_error"
 
-            plt.figure(figsize=(8, 5))
-            plt.scatter(time_error_df[TIME_COL], time_error_df[abs_error_col], alpha=0.4)
-            plt.xlabel("Survey timestamp")
-            plt.ylabel("Absolute error")
-            plt.title(f"Absolute Error Over Time: {model_name}")
-            plt.xticks(rotation=45)
-            plt.savefig(
-                output_dir / f"{safe_model_name(model_name)}_absolute_error_over_time.png",
-                dpi=300,
-                bbox_inches="tight",
+            fig, ax = plt.subplots(figsize=(8.8, 5.4))
+            ax.scatter(
+                time_error_df[TIME_COL],
+                time_error_df[abs_error_col],
+                alpha=0.45,
+                color="#B07AA1",
+                edgecolors="none",
+                s=22,
             )
-            plt.close()
+            style_thesis_axis(
+                ax,
+                xlabel="Survey timestamp",
+                ylabel="Absolute error",
+                title=f"Absolute Error Over Time: {model_name}",
+            )
+            ax.tick_params(axis="x", rotation=45)
+            save_thesis_figure(
+                fig,
+                output_dir / f"{safe_model_name(model_name)}_absolute_error_over_time.png",
+            )
 
     for feature in numeric_feature_cols:
         for model_name in predictions:
             abs_error_col = f"{model_name}_abs_error"
 
-            plt.figure(figsize=(7, 5))
-            plt.scatter(error_df[feature], error_df[abs_error_col], alpha=0.4)
-            plt.xlabel(feature)
-            plt.ylabel("Absolute error")
-            plt.title(f"{feature} vs Absolute Error: {model_name}")
-            plt.savefig(
-                output_dir / f"{safe_model_name(model_name)}_{feature}_vs_absolute_error.png",
-                dpi=300,
-                bbox_inches="tight",
+            fig, ax = plt.subplots(figsize=(8.5, 5.4))
+            ax.scatter(
+                error_df[feature],
+                error_df[abs_error_col],
+                alpha=0.45,
+                color="#9C755F",
+                edgecolors="none",
+                s=22,
             )
-            plt.close()
+            style_thesis_axis(
+                ax,
+                xlabel=prettify_label(feature),
+                ylabel="Absolute error",
+                title=f"{prettify_label(feature)} vs Absolute Error: {model_name}",
+            )
+            save_thesis_figure(
+                fig,
+                output_dir / f"{safe_model_name(model_name)}_{safe_file_token(feature)}_vs_absolute_error.png",
+            )
 
 def save_model_interpretation_outputs(
     fitted_models: dict[str, Pipeline],
     output_dir: Path,
 ) -> None:
     """Save model-specific interpretation outputs.
-
     Ridge: coefficients.
     RandomForest/XGBoost: feature importance.
     SVM with RBF kernel: no direct coefficients or feature_importances_.
@@ -540,7 +570,7 @@ def save_model_interpretation_outputs(
 
     if "Ridge" in fitted_models:
         ridge_coef_df = extract_ridge_coefficients(fitted_models["Ridge"])
-        ridge_coef_df.to_csv(
+        round_numeric_df(ridge_coef_df).to_csv(
             output_dir / "ridge_coefficients_onehot.csv",
             index=False,
         )
@@ -553,14 +583,19 @@ def save_model_interpretation_outputs(
                 fitted_models[model_name],
                 model_name=model_name,
             )
-            importance_df.to_csv(
+            round_numeric_df(importance_df).to_csv(
                 output_dir / f"{safe_model_name(model_name)}_feature_importance_onehot.csv",
                 index=False,
+            )
+            save_top10_feature_importance_plot(
+                importance_df=importance_df,
+                model_name=model_name,
+                output_dir=output_dir,
             )
             tree_importance_frames.append(importance_df)
 
     if tree_importance_frames:
-        pd.concat(tree_importance_frames, ignore_index=True).to_csv(
+        round_numeric_df(pd.concat(tree_importance_frames, ignore_index=True)).to_csv(
             output_dir / "tree_model_feature_importance_onehot.csv",
             index=False,
         )
@@ -578,17 +613,16 @@ def save_model_interpretation_outputs(
 
 def main() -> None:
     df = load_steam_subset()
-
+    df.to_csv(MODELING_STEAM_PATH, index=False, compression="gzip")
+    print("\nModeling steam dataset shape:", df.shape)
+    print("Columns:", df.columns.tolist())
     X = df[FEATURE_COLS].copy()
     y = df[TARGET_COL].astype(float)
-
     split_idx = int(len(df) * 0.8)
-
     X_train = X.iloc[:split_idx]
     X_test = X.iloc[split_idx:]
     y_train = y.iloc[:split_idx]
     y_test = y.iloc[split_idx:]
-
     test_df = df.iloc[split_idx:].copy()
 
     preprocessor = build_preprocessor(df)
@@ -632,34 +666,30 @@ def main() -> None:
                 ("model", estimator),
             ]
         )
-
         print(f"Training {name}...")
         pipeline.fit(X_train, y_train)
-
         y_pred = pipeline.predict(X_test)
-
         predictions[name] = y_pred
         fitted_models[name] = pipeline
-
         result = {
             "model": name,
-            "mae": round(mean_absolute_error(y_test, y_pred), 4),
-            "rmse": round(float(np.sqrt(mean_squared_error(y_test, y_pred))), 4),
-            "r2": round(r2_score(y_test, y_pred), 4),
+            "mae": round(mean_absolute_error(y_test, y_pred), 3),
+            "rmse": round(float(np.sqrt(mean_squared_error(y_test, y_pred))), 3),
+            "r2": round(r2_score(y_test, y_pred), 3),
         }
         results.append(result)
 
     results_df = pd.DataFrame(results).sort_values("rmse")
     results_path = RESULT_DIR / "steam_subset_model_results.csv"
-    results_df.to_csv(results_path, index=False)
+    round_numeric_df(results_df).to_csv(results_path, index=False)
 
-    pred_df = test_df[[TIME_COL, TARGET_COL]].copy()
+    pred_df = test_df[[col for col in ["pid", TIME_COL, TARGET_COL] if col in test_df.columns]].copy()
 
     for model_name, preds in predictions.items():
         pred_df[f"{model_name}_pred"] = preds
 
     predictions_path = RESULT_DIR / "steam_subset_test_predictions.csv"
-    pred_df.to_csv(predictions_path, index=False)
+    round_numeric_df(pred_df).to_csv(predictions_path, index=False)
 
     make_error_analysis(
         test_df=test_df,
@@ -701,6 +731,7 @@ def main() -> None:
     print(results_df)
 
     print("\nSaved outputs:")
+    print(f"- {MODELING_STEAM_PATH}")
     print(f"- {results_path}")
     print(f"- {predictions_path}")
     print(f"- {RESULT_DIR / 'error_analysis_test_set.csv'}")

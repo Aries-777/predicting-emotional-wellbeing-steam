@@ -1,0 +1,83 @@
+group,model,feature,importance
+woman,RandomForest,steam_minutes_24h,0.12449315899607771
+woman,RandomForest,age,0.11829869364636758
+woman,RandomForest,had_stress,0.0699329206798366
+woman,RandomForest,sleep_diary_quality_Poor,0.05037157251197628
+woman,RandomForest,session_count_24h,0.041921773213257255
+woman,RandomForest,sleep_diary_quality_Good,0.03785484303654456
+woman,RandomForest,steam_unique_games_24h,0.034316196431412274
+woman,RandomForest,social_gaming_7,0.03333463380765205
+woman,RandomForest,ethnicity_Two or More Races,0.03242822666846373
+woman,RandomForest,edu_level_Other,0.023886462033052253
+woman,RandomForest,edu_level_Some_college_or_associate,0.023643116142561295
+woman,RandomForest,social_gaming_4,0.022682884104759743
+woman,RandomForest,sleep_diary_day_type_Regular day off,0.020933067146040714
+woman,RandomForest,employment_Working full-time,0.020044229920850677
+woman,RandomForest,social_gaming_6,0.01994364864057352
+woman,RandomForest,sleep_diary_quality_Very poor,0.019628186661265788
+woman,RandomForest,social_gaming_5,0.019554468544153436
+woman,RandomForest,sleep_diary_quality_Fair,0.019253156939032505
+woman,RandomForest,sleep_diary_day_type_Regular work day,0.019223030205846696
+woman,RandomForest,"marital_status_Single, never married",0.018799437157520176
+woman,RandomForest,ethnicity_White alone,0.01868552894854426
+woman,RandomForest,employment_Working part-time,0.018539980532025258
+woman,RandomForest,employment_Not currently employed,0.0176615892434765
+woman,RandomForest,sleep_diary_quality_Very good,0.0172917343577018
+woman,RandomForest,marital_status_Married,0.016964898503116044
+woman,RandomForest,edu_level_High_school_or_lower,0.016056171287589634
+woman,RandomForest,employment_Student,0.015436128629227785
+woman,RandomForest,marital_status_In a domestic partnership or civil union,0.01484435340557179
+woman,RandomForest,sleep_diary_day_type_Weekend,0.013681071806023338
+woman,RandomForest,ethnicity_Black or African American alone,0.012011266815826288
+woman,RandomForest,marital_status_Other,0.011784917875592979
+woman,RandomForest,ethnicity_Asian alone,0.010959202927714561
+woman,RandomForest,sleep_diary_day_type_Other,0.010183929752118213
+woman,RandomForest,employment_A homemaker or stay-at-home parent,0.008947264510556833
+woman,RandomForest,played24hr,0.008367712377003709
+woman,RandomForest,ethnicity_Some Other Race alone,0.006202403451665179
+woman,RandomForest,sleep_diary_day_type_Vacation day,0.004036443076413116
+woman,RandomForest,sleep_diary_day_type_Holiday,0.0034665307011042396
+woman,RandomForest,employment_Other,0.0031122090034014687
+woman,RandomForest,ethnicity_Other,0.0012229563080822109
+woman,RandomForest,gender_Woman,0.0
+woman,XGBoost,sleep_diary_quality_Poor,0.06141803041100502
+woman,XGBoost,ethnicity_Two or More Races,0.05064750090241432
+woman,XGBoost,had_stress,0.04960761219263077
+woman,XGBoost,employment_A homemaker or stay-at-home parent,0.04143337905406952
+woman,XGBoost,sleep_diary_quality_Very poor,0.04034312441945076
+woman,XGBoost,ethnicity_Some Other Race alone,0.03806023672223091
+woman,XGBoost,sleep_diary_quality_Very good,0.036860182881355286
+woman,XGBoost,marital_status_In a domestic partnership or civil union,0.03515167906880379
+woman,XGBoost,employment_Working part-time,0.0332980640232563
+woman,XGBoost,edu_level_Other,0.032974276691675186
+woman,XGBoost,edu_level_Some_college_or_associate,0.03257586434483528
+woman,XGBoost,employment_Student,0.031554799526929855
+woman,XGBoost,ethnicity_Black or African American alone,0.02950790710747242
+woman,XGBoost,sleep_diary_quality_Good,0.02937258407473564
+woman,XGBoost,ethnicity_White alone,0.02874092012643814
+woman,XGBoost,social_gaming_7,0.027823125943541527
+woman,XGBoost,marital_status_Married,0.02723746933043003
+woman,XGBoost,sleep_diary_day_type_Other,0.02687949500977993
+woman,XGBoost,age,0.025117162615060806
+woman,XGBoost,edu_level_High_school_or_lower,0.023449955508112907
+woman,XGBoost,employment_Not currently employed,0.02320483885705471
+woman,XGBoost,marital_status_Other,0.02290698140859604
+woman,XGBoost,employment_Working full-time,0.022522905841469765
+woman,XGBoost,sleep_diary_quality_Fair,0.022016791626811028
+woman,XGBoost,"marital_status_Single, never married",0.021289708092808723
+woman,XGBoost,ethnicity_Asian alone,0.017158420756459236
+woman,XGBoost,sleep_diary_day_type_Regular day off,0.016262242570519447
+woman,XGBoost,sleep_diary_day_type_Weekend,0.014402068220078945
+woman,XGBoost,sleep_diary_day_type_Holiday,0.01390356756746769
+woman,XGBoost,sleep_diary_day_type_Vacation day,0.013736354187130928
+woman,XGBoost,social_gaming_6,0.012693939730525017
+woman,XGBoost,steam_minutes_24h,0.01227275189012289
+woman,XGBoost,ethnicity_Other,0.01203097216784954
+woman,XGBoost,sleep_diary_day_type_Regular work day,0.011566687375307083
+woman,XGBoost,steam_unique_games_24h,0.011557935737073421
+woman,XGBoost,session_count_24h,0.011088880710303783
+woman,XGBoost,played24hr,0.010568245314061642
+woman,XGBoost,employment_Other,0.009775485843420029
+woman,XGBoost,social_gaming_5,0.009526078589260578
+woman,XGBoost,social_gaming_4,0.009461796842515469
+woman,XGBoost,gender_Woman,0.0

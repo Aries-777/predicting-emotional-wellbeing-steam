@@ -1,0 +1,42 @@
+group,model,feature,importance
+man,XGBoost,sleep_diary_quality_Very poor,0.13173763
+man,XGBoost,sleep_diary_quality_Very good,0.123708576
+man,XGBoost,sleep_diary_quality_Good,0.069717064
+man,XGBoost,sleep_diary_quality_Poor,0.04696242
+man,XGBoost,sleep_diary_quality_Fair,0.036414247
+man,XGBoost,marital_status_In a domestic partnership or civil union,0.02769072
+man,XGBoost,"marital_status_Single, never married",0.026127886
+man,XGBoost,employment_Working full-time,0.024997361
+man,XGBoost,employment_Student,0.024354132
+man,XGBoost,marital_status_Married,0.02384526
+man,XGBoost,ethnicity_Two or More Races,0.022578
+man,XGBoost,had_stress,0.02239794
+man,XGBoost,ethnicity_White alone,0.021563066
+man,XGBoost,employment_Not currently employed,0.021427898
+man,XGBoost,edu_level_Some_college_or_associate,0.02105153
+man,XGBoost,edu_level_High_school_or_lower,0.020734696
+man,XGBoost,employment_Working part-time,0.020715132
+man,XGBoost,age,0.02020345
+man,XGBoost,marital_status_Other,0.019913409
+man,XGBoost,employment_Other,0.0177721
+man,XGBoost,employment_A homemaker or stay-at-home parent,0.017529368
+man,XGBoost,sleep_diary_day_type_Vacation day,0.017464811
+man,XGBoost,edu_level_Other,0.016678939
+man,XGBoost,ethnicity_Some Other Race alone,0.016591078
+man,XGBoost,ethnicity_Asian alone,0.01655642
+man,XGBoost,ethnicity_Black or African American alone,0.014634175
+man,XGBoost,played24hr,0.01333424
+man,XGBoost,steam_minutes_24h,0.013212836
+man,XGBoost,sleep_diary_day_type_Regular work day,0.012882093
+man,XGBoost,social_gaming_6,0.012525022
+man,XGBoost,social_gaming_7,0.011804551
+man,XGBoost,sleep_diary_day_type_Holiday,0.011758557
+man,XGBoost,ethnicity_Other,0.01173313
+man,XGBoost,sleep_diary_day_type_Regular day off,0.011378928
+man,XGBoost,sleep_diary_day_type_Other,0.010700279
+man,XGBoost,sleep_diary_day_type_Weekend,0.010250124
+man,XGBoost,steam_unique_games_24h,0.010015675
+man,XGBoost,social_gaming_5,0.009822284
+man,XGBoost,session_count_24h,0.008823764
+man,XGBoost,social_gaming_4,0.008391196
+man,XGBoost,gender_Man,0

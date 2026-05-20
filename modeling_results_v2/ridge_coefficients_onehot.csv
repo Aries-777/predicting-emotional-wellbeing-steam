@@ -1,45 +1,45 @@
 feature,coefficient,abs_coefficient
-sleep_diary_quality_Very good,19.45210505933797,19.45210505933797
-sleep_diary_quality_Very poor,-19.0821137236438,19.0821137236438
-sleep_diary_quality_Poor,-9.62784900567379,9.62784900567379
-sleep_diary_quality_Good,9.398520810356557,9.398520810356557
-employment_A homemaker or stay-at-home parent,7.316713583922784,7.316713583922784
-employment_Not currently employed,-5.322923751703108,5.322923751703108
-employment_Student,-3.66877174953167,3.66877174953167
-sleep_diary_day_type_Vacation day,3.4867207905616873,3.4867207905616873
-had_stress,-3.3495805763945516,3.3495805763945516
-ethnicity_Two or More Races,3.254728333159414,3.254728333159414
-gender_Other,-2.817149346203759,2.817149346203759
-ethnicity_Other,-2.6348190739496204,2.6348190739496204
-gender_Man,2.568723695509154,2.568723695509154
-employment_Working part-time,-2.364111651047998,2.364111651047998
-employment_Other,2.276869423136086,2.276869423136086
-marital_status_In a domestic partnership or civil union,1.9108980360228138,1.9108980360228138
-sleep_diary_day_type_Regular day off,-1.774820027606053,1.774820027606053
-employment_Working full-time,1.7622241452262553,1.7622241452262553
-sleep_diary_day_type_Regular work day,-1.7253508137101996,1.7253508137101996
-edu_level_High_school_or_lower,1.6712327013083692,1.6712327013083692
-sleep_diary_day_type_Holiday,1.6429139081767894,1.6429139081767894
-gender_Non-binary,1.3600271141045928,1.3600271141045928
-ethnicity_White alone,-1.3052155863110468,1.3052155863110468
-gender_Woman,-1.1116014634105906,1.1116014634105906
-"marital_status_Single, never married",-1.0516907371337052,1.0516907371337052
-edu_level_Other,-1.0482825099997,1.0482825099997
-marital_status_Other,-0.9397617866244036,0.9397617866244036
-ethnicity_Asian alone,0.8985901203633159,0.8985901203633159
-sleep_diary_day_type_Other,-0.8954217427230213,0.8954217427230213
-ethnicity_Some Other Race alone,-0.8134256801291625,0.8134256801291625
-social_gaming_7,-0.7729394417450699,0.7729394417450699
-sleep_diary_day_type_Weekend,-0.7340421146994361,0.7340421146994361
-social_gaming_6,0.6288324002503287,0.6288324002503287
-edu_level_Some_college_or_associate,-0.6229501913084238,0.6229501913084238
-session_count_24h,-0.6076237900486859,0.6076237900486859
-ethnicity_Black or African American alone,0.600141886866982,0.600141886866982
-steam_minutes_24h,-0.45215924446019395,0.45215924446019395
-played24hr,0.3309851075856406,0.3309851075856406
-social_gaming_5,-0.253625470641846,0.253625470641846
-steam_unique_games_24h,0.18495714511546021,0.18495714511546021
-age,-0.15147392143381797,0.15147392143381797
-sleep_diary_quality_Fair,-0.14066314039380617,0.14066314039380617
-marital_status_Married,0.08055448773568999,0.08055448773568999
-social_gaming_4,-0.03682272617310286,0.03682272617310286
+sleep_diary_quality_Very good,19.452,19.452
+sleep_diary_quality_Very poor,-19.082,19.082
+sleep_diary_quality_Poor,-9.628,9.628
+sleep_diary_quality_Good,9.399,9.399
+employment_A homemaker or stay-at-home parent,7.317,7.317
+employment_Not currently employed,-5.323,5.323
+employment_Student,-3.669,3.669
+sleep_diary_day_type_Vacation day,3.487,3.487
+had_stress,-3.35,3.35
+ethnicity_Two or More Races,3.255,3.255
+gender_Other,-2.817,2.817
+ethnicity_Other,-2.635,2.635
+gender_Man,2.569,2.569
+employment_Working part-time,-2.364,2.364
+employment_Other,2.277,2.277
+marital_status_In a domestic partnership or civil union,1.911,1.911
+sleep_diary_day_type_Regular day off,-1.775,1.775
+employment_Working full-time,1.762,1.762
+sleep_diary_day_type_Regular work day,-1.725,1.725
+edu_level_High_school_or_lower,1.671,1.671
+sleep_diary_day_type_Holiday,1.643,1.643
+gender_Non-binary,1.36,1.36
+ethnicity_White alone,-1.305,1.305
+gender_Woman,-1.112,1.112
+"marital_status_Single, never married",-1.052,1.052
+edu_level_Other,-1.048,1.048
+marital_status_Other,-0.94,0.94
+ethnicity_Asian alone,0.899,0.899
+sleep_diary_day_type_Other,-0.895,0.895
+ethnicity_Some Other Race alone,-0.813,0.813
+social_gaming_7,-0.773,0.773
+sleep_diary_day_type_Weekend,-0.734,0.734
+social_gaming_6,0.629,0.629
+edu_level_Some_college_or_associate,-0.623,0.623
+session_count_24h,-0.608,0.608
+ethnicity_Black or African American alone,0.6,0.6
+steam_minutes_24h,-0.452,0.452
+played24hr,0.331,0.331
+social_gaming_5,-0.254,0.254
+steam_unique_games_24h,0.185,0.185
+age,-0.151,0.151
+sleep_diary_quality_Fair,-0.141,0.141
+marital_status_Married,0.081,0.081
+social_gaming_4,-0.037,0.037
