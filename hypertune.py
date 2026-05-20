@@ -59,7 +59,7 @@ PARAM_GRIDS: dict[str, tuple[object, dict]] = {
     "Ridge": (
         Ridge(),
         {
-            "model__alpha": [0.01, 0.1, 1.0, 10.0, 50.0, 100.0, 500.0],
+            "model__alpha": [0.1, 1.0, 10.0, 50.0],
         },
     ),
     "RandomForest": (
@@ -79,7 +79,7 @@ PARAM_GRIDS: dict[str, tuple[object, dict]] = {
         ),
         {
             "model__n_estimators": [100, 300, 500],
-            "model__learning_rate": [0.01, 0.05, 0.1, 0.3],
+            "model__learning_rate": [0.01, 0.05, 0.1],
             "model__max_depth": [3, 4, 6, 8],
             "model__subsample": [0.7, 0.8, 1.0],
             "model__colsample_bytree": [0.7, 0.8, 1.0],
@@ -89,7 +89,7 @@ PARAM_GRIDS: dict[str, tuple[object, dict]] = {
         SVR(),
         {
             "model__kernel": ["rbf", "linear"],
-            "model__C": [0.1, 1.0, 10.0, 100.0],
+            "model__C": [1.0, 10.0, 100.0],
             "model__gamma": ["scale", "auto"],
             "model__epsilon": [0.05, 0.1, 0.5],
         },
@@ -117,7 +117,8 @@ def evaluate(name: str, pipeline: Pipeline, X_test: pd.DataFrame, y_test: pd.Ser
 
 def main() -> None:
     # ------------------------------------------------------------------
-    # 1. Load data and apply the same 80 / 20 time-ordered split as model_v2.
+    # 1. Load data and keep the same 80 / 20 time-ordered split.
+    #    Only the training split is used for hyperparameter tuning.
     # ------------------------------------------------------------------
     print("Loading data …")
     df = load_steam_subset()
@@ -126,16 +127,15 @@ def main() -> None:
     y = df[TARGET_COL].astype(float)
 
     split_idx = int(len(df) * 0.8)
-    X_train, X_test = X.iloc[:split_idx], X.iloc[split_idx:]
-    y_train, y_test = y.iloc[:split_idx], y.iloc[split_idx:]
+    X_train = X.iloc[:split_idx]
+    y_train = y.iloc[:split_idx]
 
+    print(f"Total rows : {len(df)}")
     print(f"Train rows : {len(X_train)}")
-    print(f"Test rows  : {len(X_test)}")
+    print("Test split is held out and not used in this tuning script.")
 
     # ------------------------------------------------------------------
-    # 2. Build the shared preprocessing step (fitted knowledge comes
-    #    from the full training split, not just a CV fold, so we pass
-    #    the full df to infer column types).
+    # 2. Build preprocessing step.
     # ------------------------------------------------------------------
     preprocessor = build_preprocessor(df)
 
@@ -145,19 +145,20 @@ def main() -> None:
     tscv = TimeSeriesSplit(n_splits=N_SPLITS)
 
     # ------------------------------------------------------------------
-    # 4. Grid search for each model.
+    # 4. Grid search for each model using training data only.
     # ------------------------------------------------------------------
     summary_rows: list[dict] = []
     cv_detail_rows: list[dict] = []
-    best_pipelines: dict[str, Pipeline] = {}
 
     for model_name, (estimator, param_grid) in PARAM_GRIDS.items():
-        print(f"\n{'='*60}")
+        print(f"\n{'=' * 60}")
         print(f"Grid search: {model_name}")
-        total_fits = (
-            np.prod([len(v) for v in param_grid.values()]) * N_SPLITS
-        )
-        print(f"  Combinations : {total_fits // N_SPLITS}  |  Total fits : {total_fits}")
+
+        n_combinations = np.prod([len(v) for v in param_grid.values()])
+        total_fits = n_combinations * N_SPLITS
+
+        print(f"  Combinations : {n_combinations}")
+        print(f"  Total fits   : {total_fits}")
 
         pipeline = Pipeline(
             steps=[
@@ -172,7 +173,7 @@ def main() -> None:
             scoring=SCORING,
             cv=tscv,
             n_jobs=N_JOBS,
-            refit=True,           # refit best params on full X_train
+            refit=True,
             verbose=1,
             return_train_score=False,
         )
@@ -183,44 +184,34 @@ def main() -> None:
             k.replace("model__", ""): v
             for k, v in search.best_params_.items()
         }
+
         best_cv_rmse = round(-search.best_score_, 4)
 
         print(f"  Best CV RMSE : {best_cv_rmse}")
         print(f"  Best params  : {best_params_clean}")
-
-        # Evaluate on held-out test set.
-        test_metrics = evaluate(model_name, search.best_estimator_, X_test, y_test)
-        print(f"  Test MAE={test_metrics['mae']}  RMSE={test_metrics['rmse']}  R²={test_metrics['r2']}")
-
-        best_pipelines[model_name] = search.best_estimator_
 
         summary_rows.append(
             {
                 "model": model_name,
                 "best_cv_rmse": best_cv_rmse,
                 **{f"best_{k}": v for k, v in best_params_clean.items()},
-                "test_mae": test_metrics["mae"],
-                "test_rmse": test_metrics["rmse"],
-                "test_r2": test_metrics["r2"],
             }
         )
 
-        # Save per-fold CV detail for this model.
         cv_results = pd.DataFrame(search.cv_results_)
         cv_results.insert(0, "model", model_name)
+
         cv_results.to_csv(
             RESULT_DIR / f"{safe_model_name(model_name)}_cv_results.csv",
             index=False,
         )
 
-        # Collect mean CV RMSE for every parameter combination.
-        # param_grid keys are already like "model__alpha", so the
-        # GridSearchCV cv_results_ column is "param_model__alpha" (one prefix).
-        for i, row in cv_results.iterrows():
+        for _, row in cv_results.iterrows():
             params_clean = {
                 k.replace("model__", ""): row[f"param_{k}"]
                 for k in param_grid
             }
+
             cv_detail_rows.append(
                 {
                     "model": model_name,
@@ -231,66 +222,50 @@ def main() -> None:
             )
 
     # ------------------------------------------------------------------
-    # 5. Save consolidated outputs.
+    # 5. Save tuning-only outputs.
     # ------------------------------------------------------------------
-
-    # a) Summary table (one row per model).
-    summary_df = pd.DataFrame(summary_rows).sort_values("test_rmse")
-    summary_path = RESULT_DIR / "hypertune_summary.csv"
+    summary_df = pd.DataFrame(summary_rows).sort_values("best_cv_rmse")
+    summary_path = RESULT_DIR / "hypertune_training_only_summary.csv"
     summary_df.to_csv(summary_path, index=False)
-    print(f"\n\nSummary saved → {summary_path}")
 
-    # b) All CV combination results.
-    cv_all_path = RESULT_DIR / "hypertune_all_cv_results.csv"
+    cv_all_path = RESULT_DIR / "hypertune_training_only_all_cv_results.csv"
     pd.DataFrame(cv_detail_rows).to_csv(cv_all_path, index=False)
-    print(f"All CV results saved → {cv_all_path}")
 
-    # c) Best test predictions.
-    pred_records = {}
-    for model_name, pipeline in best_pipelines.items():
-        pred_records[f"{model_name}_pred"] = pipeline.predict(X_test)
-
-    test_df = df.iloc[split_idx:].copy()
-    pred_df = test_df[[TIME_COL, TARGET_COL]].copy()
-    for col, vals in pred_records.items():
-        pred_df[col] = vals
-    pred_path = RESULT_DIR / "hypertune_test_predictions.csv"
-    pred_df.to_csv(pred_path, index=False)
-    print(f"Test predictions saved → {pred_path}")
-
-    # d) JSON summary with best params and metrics.
     json_summary = {
         "cv_strategy": f"TimeSeriesSplit(n_splits={N_SPLITS})",
         "scoring": SCORING,
+        "note": "Hyperparameter tuning was conducted on the training split only. The held-out test set was not used in this script.",
+        "total_rows": int(len(df)),
         "train_rows": int(len(X_train)),
-        "test_rows": int(len(X_test)),
         "models": [],
     }
+
     for row in summary_rows:
         model_entry: dict = {"model": row["model"]}
+
         best_params_entry = {
             k.replace("best_", ""): v
             for k, v in row.items()
             if k.startswith("best_") and k != "best_cv_rmse"
         }
+
         model_entry["best_params"] = best_params_entry
         model_entry["best_cv_rmse"] = row["best_cv_rmse"]
-        model_entry["test_mae"] = row["test_mae"]
-        model_entry["test_rmse"] = row["test_rmse"]
-        model_entry["test_r2"] = row["test_r2"]
         json_summary["models"].append(model_entry)
 
-    json_path = RESULT_DIR / "hypertune_summary.json"
+    json_path = RESULT_DIR / "hypertune_training_only_summary.json"
+
     with open(json_path, "w", encoding="utf-8") as f:
         json.dump(json_summary, f, ensure_ascii=False, indent=2)
+
+    print(f"\nSummary saved → {summary_path}")
+    print(f"All CV results saved → {cv_all_path}")
     print(f"JSON summary saved → {json_path}")
 
-    # ------------------------------------------------------------------
-    # 6. Print final comparison table.
-    # ------------------------------------------------------------------
-    print("\n\nFinal comparison (sorted by test RMSE):")
-    print(summary_df[["model", "best_cv_rmse", "test_mae", "test_rmse", "test_r2"]].to_string(index=False))
+    print("\nBest hyperparameter configurations:")
+    print(summary_df.to_string(index=False))
 
 
 if __name__ == "__main__":
     main()
+

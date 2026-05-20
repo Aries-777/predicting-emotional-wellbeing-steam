@@ -1,45 +1,45 @@
 model,feature,importance
-XGBoost,sleep_diary_quality_Very poor,0.13016027
-XGBoost,sleep_diary_quality_Poor,0.12798576
-XGBoost,sleep_diary_quality_Fair,0.089028716
-XGBoost,had_stress,0.07252638
-XGBoost,sleep_diary_quality_Good,0.06607163
-XGBoost,sleep_diary_quality_Very good,0.06388308
-XGBoost,employment_Working full-time,0.022163415
-XGBoost,employment_Not currently employed,0.02038533
-XGBoost,ethnicity_Two or More Races,0.018702736
-XGBoost,marital_status_Married,0.01799928
-XGBoost,ethnicity_Black or African American alone,0.01787363
-XGBoost,gender_Man,0.016412068
-XGBoost,gender_Woman,0.015707182
-XGBoost,age,0.0152378725
-XGBoost,sleep_diary_day_type_Regular day off,0.014890753
-XGBoost,employment_Working part-time,0.0145437075
-XGBoost,marital_status_In a domestic partnership or civil union,0.013691398
-XGBoost,employment_Student,0.013517103
-XGBoost,edu_level_Other,0.01319168
-XGBoost,marital_status_Other,0.012987273
-XGBoost,employment_Other,0.012939218
-XGBoost,gender_Non-binary,0.012851999
-XGBoost,"marital_status_Single, never married",0.012810271
-XGBoost,social_gaming_7,0.012205346
-XGBoost,employment_A homemaker or stay-at-home parent,0.0118514225
-XGBoost,edu_level_High_school_or_lower,0.0116944965
-XGBoost,ethnicity_White alone,0.011634554
-XGBoost,ethnicity_Some Other Race alone,0.01104383
-XGBoost,edu_level_Some_college_or_associate,0.010888097
-XGBoost,social_gaming_6,0.009889782
-XGBoost,ethnicity_Asian alone,0.009802458
-XGBoost,sleep_diary_day_type_Other,0.009591494
-XGBoost,social_gaming_4,0.009395235
-XGBoost,steam_minutes_24h,0.008831173
-XGBoost,sleep_diary_day_type_Regular work day,0.008780713
-XGBoost,played24hr,0.008450161
-XGBoost,steam_unique_games_24h,0.0077561648
-XGBoost,social_gaming_5,0.0076443553
-XGBoost,sleep_diary_day_type_Vacation day,0.007529004
-XGBoost,sleep_diary_day_type_Weekend,0.006903604
-XGBoost,sleep_diary_day_type_Holiday,0.0066387733
-XGBoost,session_count_24h,0.0062575075
-XGBoost,ethnicity_Other,0.0049491725
-XGBoost,gender_Other,0.0027019107
+XGBoost,sleep_diary_quality_Very poor,0.124647565
+XGBoost,sleep_diary_quality_Very good,0.09985144
+XGBoost,sleep_diary_quality_Poor,0.07353198
+XGBoost,sleep_diary_quality_Good,0.05481363
+XGBoost,had_stress,0.034160413
+XGBoost,sleep_diary_quality_Fair,0.03274821
+XGBoost,employment_A homemaker or stay-at-home parent,0.028212588
+XGBoost,employment_Working full-time,0.02346553
+XGBoost,gender_Woman,0.02264925
+XGBoost,marital_status_Married,0.020751247
+XGBoost,"marital_status_Single, never married",0.020297406
+XGBoost,ethnicity_Two or More Races,0.020292053
+XGBoost,marital_status_In a domestic partnership or civil union,0.020037552
+XGBoost,employment_Other,0.019977998
+XGBoost,marital_status_Other,0.018874682
+XGBoost,ethnicity_Black or African American alone,0.01831861
+XGBoost,ethnicity_Some Other Race alone,0.017494315
+XGBoost,employment_Not currently employed,0.017406192
+XGBoost,employment_Working part-time,0.017285366
+XGBoost,employment_Student,0.017283866
+XGBoost,edu_level_Some_college_or_associate,0.016990341
+XGBoost,age,0.01673336
+XGBoost,edu_level_High_school_or_lower,0.016541313
+XGBoost,ethnicity_White alone,0.016341224
+XGBoost,gender_Man,0.016086655
+XGBoost,sleep_diary_day_type_Other,0.01592555
+XGBoost,edu_level_Other,0.015758239
+XGBoost,gender_Non-binary,0.015724784
+XGBoost,ethnicity_Asian alone,0.014543083
+XGBoost,sleep_diary_day_type_Regular work day,0.012858522
+XGBoost,social_gaming_7,0.01264799
+XGBoost,played24hr,0.012303148
+XGBoost,sleep_diary_day_type_Regular day off,0.011971924
+XGBoost,sleep_diary_day_type_Vacation day,0.011474014
+XGBoost,sleep_diary_day_type_Holiday,0.010985243
+XGBoost,steam_minutes_24h,0.010886546
+XGBoost,sleep_diary_day_type_Weekend,0.009964812
+XGBoost,social_gaming_6,0.009806544
+XGBoost,ethnicity_Other,0.009567701
+XGBoost,social_gaming_5,0.009534648
+XGBoost,social_gaming_4,0.009140766
+XGBoost,session_count_24h,0.00846837
+XGBoost,steam_unique_games_24h,0.008333033
+XGBoost,gender_Other,0.0053123697

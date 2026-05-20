@@ -1,45 +1,45 @@
 model,feature,importance
-RandomForest,age,0.13095955890488617
-RandomForest,steam_minutes_24h,0.11580242854572598
-RandomForest,sleep_diary_quality_Very poor,0.09743943304546583
-RandomForest,sleep_diary_quality_Poor,0.09686782989991688
-RandomForest,sleep_diary_quality_Fair,0.08354148588970811
-RandomForest,had_stress,0.03697708520583948
-RandomForest,sleep_diary_quality_Good,0.03553817345407628
-RandomForest,sleep_diary_quality_Very good,0.03265487709232171
-RandomForest,session_count_24h,0.020157493040334814
-RandomForest,employment_Working full-time,0.02009358087486123
-RandomForest,social_gaming_7,0.01970266310524669
-RandomForest,gender_Man,0.019265460429968094
-RandomForest,ethnicity_Two or More Races,0.019263086297431054
-RandomForest,edu_level_Other,0.018599609106092273
-RandomForest,steam_unique_games_24h,0.018474964069090206
-RandomForest,employment_Not currently employed,0.01761067060694528
-RandomForest,social_gaming_4,0.01475098515397125
-RandomForest,ethnicity_White alone,0.014682531648249958
-RandomForest,edu_level_Some_college_or_associate,0.014512454065931001
-RandomForest,gender_Woman,0.014414337268977855
-RandomForest,sleep_diary_day_type_Regular day off,0.013804981393583618
-RandomForest,"marital_status_Single, never married",0.013754705487387144
-RandomForest,sleep_diary_day_type_Regular work day,0.012858508052960009
-RandomForest,employment_Working part-time,0.011804052333408754
-RandomForest,social_gaming_6,0.011348219268767976
-RandomForest,social_gaming_5,0.011042779341527021
-RandomForest,employment_Student,0.010212470201914417
-RandomForest,marital_status_Married,0.010142490186847923
-RandomForest,edu_level_High_school_or_lower,0.010098582658976627
-RandomForest,marital_status_In a domestic partnership or civil union,0.009161158712496197
-RandomForest,ethnicity_Black or African American alone,0.0072778481974605765
-RandomForest,ethnicity_Asian alone,0.00706535937680065
-RandomForest,played24hr,0.0056088591683528385
-RandomForest,gender_Non-binary,0.004780530300105515
-RandomForest,sleep_diary_day_type_Weekend,0.004414645211057144
-RandomForest,sleep_diary_day_type_Other,0.004210450293294911
-RandomForest,ethnicity_Some Other Race alone,0.0031343599343676854
-RandomForest,marital_status_Other,0.002757038542978239
-RandomForest,employment_Other,0.0022460995093122075
-RandomForest,employment_A homemaker or stay-at-home parent,0.0013415302664105309
-RandomForest,sleep_diary_day_type_Vacation day,0.00086089504375478
-RandomForest,sleep_diary_day_type_Holiday,0.0006662500714317218
-RandomForest,ethnicity_Other,7.481316532254055e-05
-RandomForest,gender_Other,2.4665576440920738e-05
+RandomForest,steam_minutes_24h,0.12661933218820642
+RandomForest,age,0.10844231175672929
+RandomForest,sleep_diary_quality_Very good,0.052036114869947844
+RandomForest,sleep_diary_quality_Poor,0.05067086895536366
+RandomForest,sleep_diary_quality_Very poor,0.047556827533217466
+RandomForest,sleep_diary_quality_Good,0.04560333868921766
+RandomForest,session_count_24h,0.043035835027586664
+RandomForest,had_stress,0.04154335133606371
+RandomForest,steam_unique_games_24h,0.03836721926320622
+RandomForest,sleep_diary_quality_Fair,0.022126002355493578
+RandomForest,social_gaming_4,0.021423921612768404
+RandomForest,social_gaming_7,0.021354293519574193
+RandomForest,employment_Working full-time,0.020661831423269078
+RandomForest,social_gaming_5,0.018952737583768392
+RandomForest,edu_level_Some_college_or_associate,0.018941769873937694
+RandomForest,edu_level_Other,0.01887558094622446
+RandomForest,social_gaming_6,0.018850860833572968
+RandomForest,ethnicity_White alone,0.01827647256845013
+RandomForest,sleep_diary_day_type_Regular day off,0.017607834743996565
+RandomForest,gender_Man,0.017380972739248202
+RandomForest,sleep_diary_day_type_Regular work day,0.01731414623294549
+RandomForest,employment_Not currently employed,0.01705285110079106
+RandomForest,"marital_status_Single, never married",0.0158740528846984
+RandomForest,ethnicity_Two or More Races,0.015638977406084414
+RandomForest,gender_Woman,0.01532840536293769
+RandomForest,edu_level_High_school_or_lower,0.013977881971010157
+RandomForest,employment_Working part-time,0.013638149488954563
+RandomForest,employment_Student,0.01232136482292773
+RandomForest,ethnicity_Black or African American alone,0.011977108832268766
+RandomForest,sleep_diary_day_type_Weekend,0.011842667949595197
+RandomForest,marital_status_Married,0.011597242939780981
+RandomForest,marital_status_In a domestic partnership or civil union,0.01076971829024198
+RandomForest,ethnicity_Asian alone,0.010756924561267006
+RandomForest,played24hr,0.010001642705754548
+RandomForest,gender_Non-binary,0.008957032056908294
+RandomForest,sleep_diary_day_type_Other,0.006938186319878927
+RandomForest,ethnicity_Some Other Race alone,0.006285840013468326
+RandomForest,marital_status_Other,0.0052489212831407905
+RandomForest,sleep_diary_day_type_Vacation day,0.004376152258134896
+RandomForest,employment_Other,0.004375972873295787
+RandomForest,sleep_diary_day_type_Holiday,0.003671304132680894
+RandomForest,employment_A homemaker or stay-at-home parent,0.0022389517214396948
+RandomForest,ethnicity_Other,0.0010777978013349356
+RandomForest,gender_Other,0.0004112291706169197

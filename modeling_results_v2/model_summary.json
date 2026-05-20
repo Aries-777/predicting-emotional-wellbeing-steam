@@ -14,13 +14,13 @@
       "marital_status",
       "employment",
       "played24hr",
+      "had_stress",
+      "sleep_diary_quality",
+      "sleep_diary_day_type",
       "social_gaming_4",
       "social_gaming_5",
       "social_gaming_6",
       "social_gaming_7",
-      "had_stress",
-      "sleep_diary_quality",
-      "sleep_diary_day_type",
       "session_count_24h",
       "steam_minutes_24h",
       "steam_unique_games_24h"
@@ -30,27 +30,27 @@
   "model_results": [
     {
       "model": "Ridge",
-      "mae": 15.3367,
-      "rmse": 18.7279,
-      "r2": 0.2782
+      "mae": 15.3511,
+      "rmse": 18.7249,
+      "r2": 0.2784
     },
     {
       "model": "RandomForest",
-      "mae": 14.2451,
-      "rmse": 17.7632,
-      "r2": 0.3506
+      "mae": 13.8977,
+      "rmse": 17.2796,
+      "r2": 0.3855
     },
     {
       "model": "XGBoost",
-      "mae": 14.2625,
-      "rmse": 17.7077,
-      "r2": 0.3547
+      "mae": 13.7855,
+      "rmse": 17.3484,
+      "r2": 0.3806
     },
     {
       "model": "SVM",
-      "mae": 15.8847,
-      "rmse": 19.6567,
-      "r2": 0.2048
+      "mae": 14.9336,
+      "rmse": 18.4621,
+      "r2": 0.2985
     }
   ]
 }

@@ -48,13 +48,13 @@ DEMOGRAPHIC_FEATURES = [
 
 CONTEXTUAL_FEATURES = [
     "played24hr",
+    "had_stress",
+    "sleep_diary_quality",
+    "sleep_diary_day_type",
     "social_gaming_4",
     "social_gaming_5",
     "social_gaming_6",
     "social_gaming_7",
-    "had_stress",
-    "sleep_diary_quality",
-    "sleep_diary_day_type",
 ]
 
 FEATURE_COLS = DEMOGRAPHIC_FEATURES + CONTEXTUAL_FEATURES + STEAM_FEATURES
@@ -594,28 +594,30 @@ def main() -> None:
     preprocessor = build_preprocessor(df)
 
     models = {
-        "Ridge": Ridge(alpha=1.0),
+        "Ridge": Ridge(alpha=10.0),
         "RandomForest": RandomForestRegressor(
-            n_estimators=300,
+            n_estimators=500,
             max_depth=None,
-            min_samples_leaf=5,
+            max_features="sqrt",
+            min_samples_leaf=1,
             random_state=42,
             n_jobs=-1,
         ),
         "XGBoost": XGBRegressor(
             n_estimators=300,
             learning_rate=0.05,
-            max_depth=4,
+            max_depth=8,
             subsample=0.8,
-            colsample_bytree=0.8,
+            colsample_bytree=0.7,
             objective="reg:squarederror",
             random_state=42,
             n_jobs=-1,
         ),
         "SVM": SVR(
             kernel="rbf",
-            C=1.0,
-            gamma="scale",
+            epsilon=0.5,
+            gamma="auto",
+            C=100.0,
         ),
     }
 

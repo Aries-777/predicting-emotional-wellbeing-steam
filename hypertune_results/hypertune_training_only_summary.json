@@ -1,45 +1,37 @@
 {
   "cv_strategy": "TimeSeriesSplit(n_splits=5)",
   "scoring": "neg_root_mean_squared_error",
+  "note": "Hyperparameter tuning was conducted on the training split only. The held-out test set was not used in this script.",
+  "total_rows": 7399,
   "train_rows": 5919,
-  "test_rows": 1480,
   "models": [
     {
       "model": "Ridge",
       "best_params": {
         "alpha": 10.0
       },
-      "best_cv_rmse": 18.8005,
-      "test_mae": 15.3511,
-      "test_rmse": 18.7249,
-      "test_r2": 0.2784
+      "best_cv_rmse": 18.8005
     },
     {
       "model": "RandomForest",
       "best_params": {
-        "max_depth": 20,
+        "max_depth": null,
         "max_features": "sqrt",
         "min_samples_leaf": 1,
         "n_estimators": 500
       },
-      "best_cv_rmse": 17.0552,
-      "test_mae": 13.9546,
-      "test_rmse": 17.3191,
-      "test_r2": 0.3827
+      "best_cv_rmse": 17.075
     },
     {
       "model": "XGBoost",
       "best_params": {
         "colsample_bytree": 0.7,
-        "learning_rate": 0.01,
+        "learning_rate": 0.05,
         "max_depth": 8,
-        "n_estimators": 500,
-        "subsample": 0.7
+        "n_estimators": 300,
+        "subsample": 0.8
       },
-      "best_cv_rmse": 17.2793,
-      "test_mae": 13.9842,
-      "test_rmse": 17.3289,
-      "test_r2": 0.382
+      "best_cv_rmse": 17.2784
     },
     {
       "model": "SVM",
@@ -49,10 +41,7 @@
         "gamma": "auto",
         "kernel": "rbf"
       },
-      "best_cv_rmse": 18.5144,
-      "test_mae": 14.9336,
-      "test_rmse": 18.4621,
-      "test_r2": 0.2985
+      "best_cv_rmse": 18.5144
     }
   ]
 }
