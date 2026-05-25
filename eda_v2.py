@@ -74,7 +74,61 @@ BINARY_COLS = [
     "social_gaming_7",
 ]
 
+def pretty_label(name: str) -> str:
+    """Convert snake_case variable names into readable plot labels."""
+    label_map = {
+        "pid": "Participant ID",
+        "survey_ts": "Survey Timestamp",
+        "affective_valence": "Affective Valence",
+        "steam_minutes_24h": "Steam Minutes 24h",
+        "session_count_24h": "Session Count 24h",
+        "steam_unique_games_24h": "Steam Unique Games 24h",
+        "max_session_length_24h": "Max Session Length 24h",
+        "self_reported_weekly_play": "Self-reported Weekly Play",
+        "played24hr": "Played in Previous 24h",
+    }
+    if name in label_map:
+        return label_map[name]
+    return name.replace("_", " ").title()
 
+
+def add_bar_labels(ax, fmt: str = "{:.3f}") -> None:
+    """Add numeric labels to bars."""
+    for patch in ax.patches:
+        width = patch.get_width()
+        height = patch.get_height()
+        x = patch.get_x() + width / 2
+        y = patch.get_y() + height
+
+        if width == 0 and height == 0:
+            continue
+
+        if patch.get_width() > patch.get_height():
+            # horizontal bar
+            ax.text(
+                width,
+                patch.get_y() + patch.get_height() / 2,
+                f" {width:.3f}",
+                va="center",
+                ha="left" if width >= 0 else "right",
+                fontsize=9,
+            )
+        else:
+            # vertical bar
+            ax.text(
+                x,
+                y,
+                fmt.format(height),
+                ha="center",
+                va="bottom",
+                fontsize=9,
+            )
+
+
+def save_figure(fig, path: Path) -> None:
+    fig.tight_layout()
+    fig.savefig(path, dpi=300, bbox_inches="tight")
+    plt.close(fig)
 def summarize_dataset_structure(
     modeling_df: pd.DataFrame,
 ) -> dict[str, object]:
@@ -203,22 +257,20 @@ def target_diagnostics(
 
     hist_path = EDA_PLOTS_DIR / f"{target_col}_histogram.png"
     fig, ax = plt.subplots(figsize=(8, 5))
-    ax.hist(target, bins=20, color="#4C78A8", edgecolor="white")
-    ax.set_title(f"{target_col} Distribution")
-    ax.set_xlabel(target_col)
-    ax.set_ylabel("Count")
-    fig.tight_layout()
-    fig.savefig(hist_path, dpi=150)
-    plt.close(fig)
+    ax.hist(target, bins=20, edgecolor="white")
+    ax.set_title("Distribution of Affective Valence", fontsize=14, pad=12)
+    ax.set_xlabel(pretty_label(target_col), fontsize=12)
+    ax.set_ylabel("Count", fontsize=12)
+    ax.tick_params(axis="both", labelsize=10)
+    save_figure(fig, hist_path)
 
     box_path = EDA_PLOTS_DIR / f"{target_col}_boxplot.png"
-    fig, ax = plt.subplots(figsize=(8, 2.5))
+    fig, ax = plt.subplots(figsize=(8, 2.8))
     ax.boxplot(target, vert=False)
-    ax.set_title(f"{target_col} Boxplot")
-    ax.set_xlabel(target_col)
-    fig.tight_layout()
-    fig.savefig(box_path, dpi=150)
-    plt.close(fig)
+    ax.set_title("Boxplot of Affective Valence", fontsize=14, pad=12)
+    ax.set_xlabel(pretty_label(target_col), fontsize=12)
+    ax.tick_params(axis="both", labelsize=10)
+    save_figure(fig, box_path)
 
     return summary, outlier_rows, hist_path, box_path
 
@@ -285,17 +337,19 @@ def categorical_frequency_tables(
             else:
                 plot_counts = top_counts
 
-        fig, ax = plt.subplots(figsize=(10, 5))
-        plot_counts.plot(kind="bar", ax=ax, color="#F28E2B")
-        ax.set_title(f"{column_name} Frequency")
-        ax.set_xlabel(column_name)
-        ax.set_ylabel("Count")
-        ax.tick_params(axis="x", rotation=35)
-        fig.tight_layout()
+        fig, ax = plt.subplots(figsize=(10, 5.5))
+        plot_counts.plot(kind="bar", ax=ax)
+
+        ax.set_title(f"Frequency of {pretty_label(column_name)}", fontsize=14, pad=12)
+        ax.set_xlabel(pretty_label(column_name), fontsize=12)
+        ax.set_ylabel("Count", fontsize=12)
+        ax.tick_params(axis="x", rotation=35, labelsize=10)
+        ax.tick_params(axis="y", labelsize=10)
+
+        add_bar_labels(ax, fmt="{:.0f}")
 
         plot_path = EDA_CATEGORICAL_PLOTS_DIR / f"categorical_{column_name}_frequency.png"
-        fig.savefig(plot_path, dpi=150)
-        plt.close(fig)
+        save_figure(fig, plot_path)
         plot_paths.append(plot_path)
 
     if not frequency_tables:
@@ -338,15 +392,15 @@ def save_numeric_feature_histograms(modeling_df: pd.DataFrame, bins: int = 30) -
             continue
 
         fig, ax = plt.subplots(figsize=(8, 5))
-        ax.hist(series, bins=bins, color="#4C78A8", edgecolor="white")
-        ax.set_title(f"{column_name} Distribution")
-        ax.set_xlabel(column_name)
-        ax.set_ylabel("Count")
-        fig.tight_layout()
+        ax.hist(series, bins=bins, edgecolor="white")
+
+        ax.set_title(f"Distribution of {pretty_label(column_name)}", fontsize=14, pad=12)
+        ax.set_xlabel(pretty_label(column_name), fontsize=12)
+        ax.set_ylabel("Count", fontsize=12)
+        ax.tick_params(axis="both", labelsize=10)
 
         plot_path = EDA_NUMERIC_PLOTS_DIR / f"numeric_{column_name}_histogram.png"
-        fig.savefig(plot_path, dpi=150)
-        plt.close(fig)
+        save_figure(fig, plot_path)
         plot_paths.append(plot_path)
 
     return plot_paths
@@ -558,6 +612,7 @@ def gaming_feature_correlation_outputs(
     high_corr_threshold: float = 0.8,
     leakage_threshold: float = 0.9,
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, Path]:
+
     steam_feature_cols = get_platform_feature_columns(modeling_df)
 
     gaming_feature_cols = [
@@ -567,8 +622,17 @@ def gaming_feature_correlation_outputs(
 
     if not gaming_feature_cols:
         empty = pd.DataFrame()
-        return empty, empty, empty, empty, EDA_PLOTS_DIR / "correlation_heatmap_numeric.png"
+        return (
+            empty,
+            empty,
+            empty,
+            empty,
+            EDA_PLOTS_DIR / "steam_behavioral_feature_correlation_heatmap.png",
+        )
 
+    # -----------------------------
+    # Feature-target correlations
+    # -----------------------------
     gaming_target_corr = build_feature_target_correlation_table(
         modeling_df=modeling_df,
         feature_cols=gaming_feature_cols,
@@ -576,16 +640,32 @@ def gaming_feature_correlation_outputs(
         coverage_group="steam_subset",
     )
 
+    # -----------------------------
+    # Correlation matrix
+    # -----------------------------
     gaming_numeric_df = modeling_df[gaming_feature_cols].copy()
-    corr_matrix = gaming_numeric_df.corr(numeric_only=True)
 
+    corr_matrix = gaming_numeric_df.corr(
+        numeric_only=True
+    )
+
+    # -----------------------------
+    # High correlation pairs
+    # -----------------------------
     high_pairs = []
+
     corr_cols = list(corr_matrix.columns)
 
     for idx_a in range(len(corr_cols)):
         for idx_b in range(idx_a + 1, len(corr_cols)):
+
             corr_value = corr_matrix.iloc[idx_a, idx_b]
-            if pd.notna(corr_value) and abs(corr_value) >= high_corr_threshold:
+
+            if (
+                pd.notna(corr_value)
+                and abs(corr_value) >= high_corr_threshold
+            ):
+
                 high_pairs.append(
                     {
                         "feature_a": corr_cols[idx_a],
@@ -596,38 +676,79 @@ def gaming_feature_correlation_outputs(
                 )
 
     high_corr_pairs = (
-        pd.DataFrame(high_pairs).sort_values("abs_corr", ascending=False)
+        pd.DataFrame(high_pairs)
+        .sort_values("abs_corr", ascending=False)
+        .reset_index(drop=True)
         if high_pairs
-        else pd.DataFrame(columns=["feature_a", "feature_b", "corr", "abs_corr"])
+        else pd.DataFrame(
+            columns=[
+                "feature_a",
+                "feature_b",
+                "corr",
+                "abs_corr",
+            ]
+        )
     )
 
+    # -----------------------------
+    # Low variance screening
+    # -----------------------------
     variance_df = pd.DataFrame(
         {
             "feature": gaming_numeric_df.columns,
             "variance": [
-                float(gaming_numeric_df[col].var(skipna=True))
+                float(
+                    gaming_numeric_df[col].var(skipna=True)
+                )
                 for col in gaming_numeric_df.columns
             ],
             "n_unique": [
-                int(gaming_numeric_df[col].nunique(dropna=True))
+                int(
+                    gaming_numeric_df[col].nunique(
+                        dropna=True
+                    )
+                )
                 for col in gaming_numeric_df.columns
             ],
         }
     )
 
-    low_variance = variance_df.sort_values("variance").reset_index(drop=True)
+    low_variance = (
+        variance_df
+        .sort_values("variance")
+        .reset_index(drop=True)
+    )
 
+    # -----------------------------
+    # Leakage screening
+    # -----------------------------
     leakage_flags = gaming_target_corr.loc[
-        gaming_target_corr["abs_corr_with_target"].notna()
-        & (gaming_target_corr["abs_corr_with_target"] >= leakage_threshold),
-        ["coverage_group", "feature", "corr_with_target", "abs_corr_with_target"],
+        gaming_target_corr[
+            "abs_corr_with_target"
+        ].notna()
+        & (
+            gaming_target_corr[
+                "abs_corr_with_target"
+            ] >= leakage_threshold
+        ),
+        [
+            "coverage_group",
+            "feature",
+            "corr_with_target",
+            "abs_corr_with_target",
+        ],
     ].copy()
 
     if not leakage_flags.empty:
+
         leakage_flags["reason"] = (
-            f"High absolute correlation with {target_col}; review for potential leakage or post-outcome information."
+            f"High absolute correlation with "
+            f"{target_col}; review for potential "
+            f"leakage or post-outcome information."
         )
+
     else:
+
         leakage_flags = pd.DataFrame(
             columns=[
                 "coverage_group",
@@ -638,24 +759,149 @@ def gaming_feature_correlation_outputs(
             ]
         )
 
-    fig, ax = plt.subplots(figsize=(10, 8))
+    # -----------------------------
+    # Heatmap visualization
+    # -----------------------------
+    corr_matrix_plot = (
+        corr_matrix.round(3)
+        .rename(
+            index=pretty_label,
+            columns=pretty_label,
+        )
+    )
+
+    fig, ax = plt.subplots(figsize=(9, 7))
+
     sns.heatmap(
-        corr_matrix,
+        corr_matrix_plot,
         cmap="coolwarm",
         vmin=-1,
         vmax=1,
         center=0,
         square=True,
+        annot=True,
+        fmt=".3f",
+        linewidths=0.6,
+        linecolor="white",
+        cbar_kws={
+            "shrink": 0.8,
+            "label": "Pearson Correlation",
+        },
         ax=ax,
     )
-    ax.set_title("Steam Telemetry Feature Correlation Heatmap")
-    fig.tight_layout()
 
-    heatmap_path = EDA_PLOTS_DIR / "steam_telemetry_correlation_heatmap.png"
-    fig.savefig(heatmap_path, dpi=150)
-    plt.close(fig)
+    ax.set_title(
+        "Correlation Heatmap of Steam Behavioral Features",
+        fontsize=14,
+        pad=14,
+    )
 
-    return gaming_target_corr, high_corr_pairs, low_variance, leakage_flags, heatmap_path
+    ax.tick_params(
+        axis="x",
+        rotation=35,
+        labelsize=10,
+    )
+
+    ax.tick_params(
+        axis="y",
+        rotation=0,
+        labelsize=10,
+    )
+
+    heatmap_path = (
+        EDA_PLOTS_DIR
+        / "steam_behavioral_feature_correlation_heatmap.png"
+    )
+
+    save_figure(fig, heatmap_path)
+
+    return (
+        gaming_target_corr,
+        high_corr_pairs,
+        low_variance,
+        leakage_flags,
+        heatmap_path,
+    )
+
+
+def save_feature_target_correlation_barplot(
+    other_target_corr_df: pd.DataFrame,
+    gaming_target_corr_df: pd.DataFrame,
+    target_col: str = "affective_valence",
+    top_n: int = 15,
+) -> Path:
+    """Plot strongest feature-target correlations for numeric and binary predictors."""
+
+    gaming_df = gaming_target_corr_df.copy()
+    if not gaming_df.empty:
+        gaming_df = gaming_df.rename(
+            columns={
+                "corr_with_target": "association_value",
+                "abs_corr_with_target": "abs_association_value",
+            }
+        )
+        gaming_df["feature_type"] = "steam_behavioral"
+        gaming_df["metric"] = "pearson_corr"
+
+    other_df = other_target_corr_df.copy()
+    if not other_df.empty:
+        other_df = other_df[
+            other_df["metric"].eq("pearson_corr")
+        ].copy()
+
+    combined_df = pd.concat(
+        [
+            gaming_df[
+                ["feature", "feature_type", "metric", "association_value", "abs_association_value"]
+            ],
+            other_df[
+                ["feature", "feature_type", "metric", "association_value", "abs_association_value"]
+            ],
+        ],
+        ignore_index=True,
+    )
+
+    combined_df = combined_df.dropna(subset=["association_value"])
+    combined_df = combined_df.sort_values(
+        "abs_association_value",
+        ascending=False,
+    ).head(top_n)
+
+    plot_path = EDA_PLOTS_DIR / "feature_target_correlation_barplot.png"
+
+    if combined_df.empty:
+        return plot_path
+
+    combined_df = combined_df.sort_values("association_value")
+    labels = [pretty_label(x) for x in combined_df["feature"]]
+
+    fig, ax = plt.subplots(figsize=(9, max(5, 0.38 * len(combined_df))))
+    ax.barh(labels, combined_df["association_value"].astype(float))
+
+    ax.axvline(0, linewidth=1)
+    ax.set_title(
+        f"Top Feature Correlations with {pretty_label(target_col)}",
+        fontsize=14,
+        pad=12,
+    )
+    ax.set_xlabel("Pearson Correlation", fontsize=12)
+    ax.set_ylabel("Feature", fontsize=12)
+    ax.tick_params(axis="both", labelsize=10)
+
+    for patch in ax.patches:
+        value = patch.get_width()
+        ax.text(
+            value,
+            patch.get_y() + patch.get_height() / 2,
+            f" {value:.3f}" if value >= 0 else f"{value:.3f} ",
+            va="center",
+            ha="left" if value >= 0 else "right",
+            fontsize=9,
+        )
+
+    save_figure(fig, plot_path)
+    return plot_path
+
 
 def all_feature_high_correlation_pairs(
     modeling_df: pd.DataFrame,
@@ -976,6 +1222,14 @@ def run_stage4_eda(modeling_df: pd.DataFrame, target_col: str = "affective_valen
         modeling_df,
         target_col=target_col,
     )
+    
+    feature_target_corr_plot_path = save_feature_target_correlation_barplot(
+        other_target_corr_df=other_target_corr_df,
+        gaming_target_corr_df=gaming_target_corr_df,
+        target_col=target_col,
+        top_n=15,
+    )
+
     all_high_corr_pairs_df = all_feature_high_correlation_pairs(
         modeling_df,
         target_col=target_col,
@@ -1034,6 +1288,7 @@ def run_stage4_eda(modeling_df: pd.DataFrame, target_col: str = "affective_valen
         box_path,
         missingness_heatmap_path,
         corr_heatmap_path,
+        feature_target_corr_plot_path,
     ] + numeric_hist_paths[:4] + categorical_plot_paths[:4]
 
     save_eda_summary_doc(

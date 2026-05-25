@@ -1,29 +1,29 @@
 feature_a,feature_b,corr,abs_corr
-geo_area_191.0,gender_agender,1,1
-geo_area_750.0,marital_status_Separated,1,1
-geo_area_836.0,political_party_Unaffiliated,1,1
-country_UK,country_US,-1,1
-geo_area_309,political_party_Center,1,1
-geo_area_308,"marital_status_Engaged, to be Married",1,1
-geo_area_293,employment_Prolific,1,1
-geo_area_286,"marital_status_Separated, intent to divorce, polyamorous relationship with another partner",1,1
-geo_area_277,employment_Self-Emloyed (variable hours)/disabled,1,1
-geo_area_252,"employment_self-employed, freelancer",1,1
-geo_area_228,political_party_Libertarian,1,1
-geo_area_193,"marital_status_In a relationship, not living together",1,1
-geo_area_068,gender_Prefer not to say,1,1
-marital_status_in a relationship,employment_Freelance/self-employed,1,1
-political_party_Socialist party,employment_Student working part time,1,1
-geo_area_e2,political_party_Liberal Democrats,1,1
-geo_area_NP26,employment_Long term illness,1,1
-geo_area_983,employment_Freelance/self-employed,1,1
-geo_area_912,marital_status_In long-term relationship,1,1
-geo_area_908,political_party_I dont pay enough attention to politics to know,1,1
-geo_area_704,political_party_no political affiliation,1,1
-geo_area_983,marital_status_in a relationship,1,1
-geo_area_617,political_party_Leftist,1,1
-geo_area_614,"marital_status_in relationship, never married",1,1
-geo_area_GU24,political_party_Reform UK,1,1
+geo_area_191.0,gender_agender,1.0,1.0
+geo_area_750.0,marital_status_Separated,1.0,1.0
+geo_area_836.0,political_party_Unaffiliated,1.0,1.0
+country_UK,country_US,-1.0,1.0
+geo_area_309,political_party_Center,1.0,1.0
+geo_area_308,"marital_status_Engaged, to be Married",1.0,1.0
+geo_area_293,employment_Prolific,1.0,1.0
+geo_area_286,"marital_status_Separated, intent to divorce, polyamorous relationship with another partner",1.0,1.0
+geo_area_277,employment_Self-Emloyed (variable hours)/disabled,1.0,1.0
+geo_area_252,"employment_self-employed, freelancer",1.0,1.0
+geo_area_228,political_party_Libertarian,1.0,1.0
+geo_area_193,"marital_status_In a relationship, not living together",1.0,1.0
+geo_area_068,gender_Prefer not to say,1.0,1.0
+marital_status_in a relationship,employment_Freelance/self-employed,1.0,1.0
+political_party_Socialist party,employment_Student working part time,1.0,1.0
+geo_area_e2,political_party_Liberal Democrats,1.0,1.0
+geo_area_NP26,employment_Long term illness,1.0,1.0
+geo_area_983,employment_Freelance/self-employed,1.0,1.0
+geo_area_912,marital_status_In long-term relationship,1.0,1.0
+geo_area_908,political_party_I dont pay enough attention to politics to know,1.0,1.0
+geo_area_704,political_party_no political affiliation,1.0,1.0
+geo_area_983,marital_status_in a relationship,1.0,1.0
+geo_area_617,political_party_Leftist,1.0,1.0
+geo_area_614,"marital_status_in relationship, never married",1.0,1.0
+geo_area_GU24,political_party_Reform UK,1.0,1.0
 geo_area_992.0,"marital_status_Long Term Relationship with a British Citizen, living separately",0.9746,0.9746
 self_reported_weekly_play,geo_area_800,-0.9695,0.9695
 weight,self_reported_weekly_play,0.9685,0.9685
