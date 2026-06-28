@@ -1,45 +1,45 @@
 model,feature,importance
-XGBoost,sleep_diary_quality_Very poor,0.115
-XGBoost,sleep_diary_quality_Very good,0.105
-XGBoost,sleep_diary_quality_Poor,0.075
-XGBoost,sleep_diary_quality_Good,0.052
-XGBoost,had_stress,0.036
+XGBoost,sleep_diary_quality_Very poor,0.125
+XGBoost,sleep_diary_quality_Very good,0.1
+XGBoost,sleep_diary_quality_Poor,0.074
+XGBoost,sleep_diary_quality_Good,0.055
+XGBoost,had_stress,0.034
 XGBoost,sleep_diary_quality_Fair,0.033
-XGBoost,employment_A homemaker or stay-at-home parent,0.032
-XGBoost,employment_Working full-time,0.025
-XGBoost,marital_status_Married,0.023
-XGBoost,gender_Woman,0.022
-XGBoost,marital_status_Other,0.021
-XGBoost,marital_status_In a domestic partnership or civil union,0.02
+XGBoost,employment_A homemaker or stay-at-home parent,0.028
+XGBoost,employment_Working full-time,0.023
+XGBoost,gender_Woman,0.023
+XGBoost,marital_status_Married,0.021
 XGBoost,"marital_status_Single, never married",0.02
 XGBoost,ethnicity_Two or More Races,0.02
-XGBoost,employment_Other,0.019
-XGBoost,ethnicity_Black or African American alone,0.019
-XGBoost,employment_Not currently employed,0.018
-XGBoost,employment_Student,0.017
+XGBoost,marital_status_In a domestic partnership or civil union,0.02
+XGBoost,employment_Other,0.02
+XGBoost,marital_status_Other,0.019
+XGBoost,ethnicity_Black or African American alone,0.018
+XGBoost,ethnicity_Some Other Race alone,0.017
+XGBoost,employment_Not currently employed,0.017
 XGBoost,employment_Working part-time,0.017
+XGBoost,employment_Student,0.017
 XGBoost,edu_level_Some_college_or_associate,0.017
 XGBoost,age,0.017
 XGBoost,edu_level_High_school_or_lower,0.017
-XGBoost,ethnicity_White alone,0.017
-XGBoost,edu_level_Other,0.016
+XGBoost,ethnicity_White alone,0.016
 XGBoost,gender_Man,0.016
-XGBoost,sleep_diary_day_type_Other,0.015
-XGBoost,ethnicity_Some Other Race alone,0.015
-XGBoost,gender_Non-binary,0.015
+XGBoost,sleep_diary_day_type_Other,0.016
+XGBoost,edu_level_Other,0.016
+XGBoost,gender_Non-binary,0.016
 XGBoost,ethnicity_Asian alone,0.015
-XGBoost,played24hr,0.013
-XGBoost,social_gaming_7,0.012
+XGBoost,sleep_diary_day_type_Regular work day,0.013
+XGBoost,social_gaming_7,0.013
+XGBoost,played24hr,0.012
 XGBoost,sleep_diary_day_type_Regular day off,0.012
-XGBoost,sleep_diary_day_type_Regular work day,0.012
-XGBoost,sleep_diary_day_type_Vacation day,0.012
-XGBoost,steam_minutes_24h,0.011
+XGBoost,sleep_diary_day_type_Vacation day,0.011
 XGBoost,sleep_diary_day_type_Holiday,0.011
-XGBoost,social_gaming_6,0.011
-XGBoost,social_gaming_5,0.01
+XGBoost,steam_minutes_24h,0.011
 XGBoost,sleep_diary_day_type_Weekend,0.01
+XGBoost,social_gaming_6,0.01
 XGBoost,ethnicity_Other,0.01
-XGBoost,steam_unique_games_24h,0.009
-XGBoost,social_gaming_4,0.008
+XGBoost,social_gaming_5,0.01
+XGBoost,social_gaming_4,0.009
 XGBoost,session_count_24h,0.008
+XGBoost,steam_unique_games_24h,0.008
 XGBoost,gender_Other,0.005

@@ -1,6 +1,6 @@
 {
   "data": {
-    "dataset_path": "C:\\RD\\transport\\BD\\Project\\open-play-1.1.0\\data\\raw\\clean\\modeling_dataset_V2_steam_subset.csv.gz",
+    "dataset_path": "D:\\DataScience_Scioety\\Master\\Block3\\Thesis\\Project\\open-play-1.1.0\\data\\raw\\clean\\modeling_dataset_V2_steam_subset.csv.gz",
     "rows_after_cleaning": 7399,
     "train_rows": 5919,
     "test_rows": 1480,
@@ -42,9 +42,9 @@
     },
     {
       "model": "XGBoost",
-      "mae": 13.686,
-      "rmse": 17.228,
-      "r2": 0.389
+      "mae": 13.785,
+      "rmse": 17.348,
+      "r2": 0.381
     },
     {
       "model": "SVM",

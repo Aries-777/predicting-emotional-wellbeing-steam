@@ -1,42 +1,42 @@
 group,model,feature,importance
-woman,XGBoost,sleep_diary_quality_Poor,0.06141803
-woman,XGBoost,ethnicity_Two or More Races,0.0506475
-woman,XGBoost,had_stress,0.049607612
-woman,XGBoost,employment_A homemaker or stay-at-home parent,0.04143338
-woman,XGBoost,sleep_diary_quality_Very poor,0.040343124
-woman,XGBoost,ethnicity_Some Other Race alone,0.038060237
-woman,XGBoost,sleep_diary_quality_Very good,0.036860183
-woman,XGBoost,marital_status_In a domestic partnership or civil union,0.03515168
-woman,XGBoost,employment_Working part-time,0.033298064
-woman,XGBoost,edu_level_Other,0.032974277
-woman,XGBoost,edu_level_Some_college_or_associate,0.032575864
-woman,XGBoost,employment_Student,0.0315548
-woman,XGBoost,ethnicity_Black or African American alone,0.029507907
-woman,XGBoost,sleep_diary_quality_Good,0.029372584
-woman,XGBoost,ethnicity_White alone,0.02874092
-woman,XGBoost,social_gaming_7,0.027823126
-woman,XGBoost,marital_status_Married,0.02723747
-woman,XGBoost,sleep_diary_day_type_Other,0.026879495
-woman,XGBoost,age,0.025117163
-woman,XGBoost,edu_level_High_school_or_lower,0.023449956
-woman,XGBoost,employment_Not currently employed,0.023204839
-woman,XGBoost,marital_status_Other,0.022906981
-woman,XGBoost,employment_Working full-time,0.022522906
-woman,XGBoost,sleep_diary_quality_Fair,0.022016792
-woman,XGBoost,"marital_status_Single, never married",0.021289708
-woman,XGBoost,ethnicity_Asian alone,0.01715842
-woman,XGBoost,sleep_diary_day_type_Regular day off,0.016262243
-woman,XGBoost,sleep_diary_day_type_Weekend,0.014402068
-woman,XGBoost,sleep_diary_day_type_Holiday,0.013903568
-woman,XGBoost,sleep_diary_day_type_Vacation day,0.013736354
-woman,XGBoost,social_gaming_6,0.01269394
-woman,XGBoost,steam_minutes_24h,0.012272752
-woman,XGBoost,ethnicity_Other,0.012030972
-woman,XGBoost,sleep_diary_day_type_Regular work day,0.011566687
-woman,XGBoost,steam_unique_games_24h,0.011557936
-woman,XGBoost,session_count_24h,0.011088881
-woman,XGBoost,played24hr,0.010568245
-woman,XGBoost,employment_Other,0.009775486
-woman,XGBoost,social_gaming_5,0.009526079
-woman,XGBoost,social_gaming_4,0.009461797
-woman,XGBoost,gender_Woman,0
+woman,XGBoost,sleep_diary_quality_Poor,0.061700433
+woman,XGBoost,had_stress,0.05079452
+woman,XGBoost,ethnicity_Two or More Races,0.049505726
+woman,XGBoost,employment_A homemaker or stay-at-home parent,0.04112927
+woman,XGBoost,sleep_diary_quality_Very poor,0.039042722
+woman,XGBoost,sleep_diary_quality_Very good,0.038521286
+woman,XGBoost,ethnicity_Some Other Race alone,0.0376448
+woman,XGBoost,employment_Working part-time,0.037330247
+woman,XGBoost,marital_status_In a domestic partnership or civil union,0.03348547
+woman,XGBoost,edu_level_Other,0.032759733
+woman,XGBoost,sleep_diary_quality_Good,0.03261244
+woman,XGBoost,edu_level_Some_college_or_associate,0.030196255
+woman,XGBoost,employment_Student,0.029675005
+woman,XGBoost,ethnicity_Black or African American alone,0.029332414
+woman,XGBoost,social_gaming_7,0.029025378
+woman,XGBoost,marital_status_Married,0.028197456
+woman,XGBoost,sleep_diary_day_type_Other,0.027314667
+woman,XGBoost,ethnicity_White alone,0.026625326
+woman,XGBoost,employment_Not currently employed,0.024883324
+woman,XGBoost,edu_level_High_school_or_lower,0.024815677
+woman,XGBoost,age,0.024628818
+woman,XGBoost,sleep_diary_quality_Fair,0.021539299
+woman,XGBoost,employment_Working full-time,0.020245245
+woman,XGBoost,"marital_status_Single, never married",0.019909833
+woman,XGBoost,marital_status_Other,0.019525846
+woman,XGBoost,ethnicity_Asian alone,0.01766094
+woman,XGBoost,sleep_diary_day_type_Regular day off,0.015974095
+woman,XGBoost,sleep_diary_day_type_Weekend,0.014933262
+woman,XGBoost,sleep_diary_day_type_Vacation day,0.013414108
+woman,XGBoost,social_gaming_6,0.013267993
+woman,XGBoost,steam_unique_games_24h,0.012636335
+woman,XGBoost,steam_minutes_24h,0.012562181
+woman,XGBoost,sleep_diary_day_type_Holiday,0.012488566
+woman,XGBoost,ethnicity_Other,0.012479249
+woman,XGBoost,sleep_diary_day_type_Regular work day,0.012008876
+woman,XGBoost,session_count_24h,0.011236169
+woman,XGBoost,played24hr,0.010388047
+woman,XGBoost,social_gaming_5,0.010244565
+woman,XGBoost,social_gaming_4,0.010133773
+woman,XGBoost,employment_Other,0.010130694
+woman,XGBoost,gender_Woman,0.0

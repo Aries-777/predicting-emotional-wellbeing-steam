@@ -1,5 +1,5 @@
 model,mean_residual,median_residual,mean_absolute_error,median_absolute_error,residual_std,min_residual,max_residual
 Ridge,0.193,2.686,15.351,13.511,18.73,-70.078,51.256
 RandomForest,1.233,2.508,13.898,12.027,17.241,-73.406,47.34
-XGBoost,1.067,1.863,13.686,11.36,17.201,-69.807,53.369
+XGBoost,1.18,2.018,13.785,11.464,17.314,-67.916,55.395
 SVM,-0.325,1.062,14.934,12.72,18.465,-63.987,57.215

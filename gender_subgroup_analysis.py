@@ -78,6 +78,26 @@ def save_performance_table_plot(perf_df: pd.DataFrame, output_path: Path) -> Non
     plt.savefig(output_path, dpi=300, bbox_inches="tight")
     plt.close()
 
+def get_original_feature(feature_name: str) -> str:
+    """
+    Convert one-hot encoded feature names back to their original feature name.
+    """
+    categorical_features = {
+        "sleep_diary_quality",
+        "sleep_diary_day_type",
+        "gender",
+        "ethnicity",
+        "edu_level",
+        "marital_status",
+        "employment",
+    }
+
+    for col in categorical_features:
+        if feature_name.startswith(col + "_"):
+            return col
+
+    return feature_name
+
 
 def save_top10_importance_comparison_plot(
     group_importance: dict[str, pd.DataFrame],
@@ -86,14 +106,26 @@ def save_top10_importance_comparison_plot(
 ) -> None:
     top_frames = []
     for group_name, df in group_importance.items():
-        top = df.sort_values("importance", ascending=False).head(10).copy()
+        df = df.copy()
+        df["feature"] = df["feature"].apply(get_original_feature)
+
+        df = (
+            df.groupby("feature", as_index=False)["importance"]
+            .sum()
+        )
+        top = (
+            df.sort_values("importance", ascending=False)
+            .head(10)
+            .copy()
+            )
+
         top["group"] = group_name
         top_frames.append(top)
 
     combined = pd.concat(top_frames, ignore_index=True)
     feature_order = (
         combined.groupby("feature", as_index=False)["importance"]
-        .max()
+        .sum()
         .sort_values("importance", ascending=True)["feature"]
         .tolist()
     )

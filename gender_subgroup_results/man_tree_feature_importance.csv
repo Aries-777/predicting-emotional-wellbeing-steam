@@ -1,83 +1,83 @@
 group,model,feature,importance
 man,RandomForest,steam_minutes_24h,0.13493810182944946
 man,RandomForest,age,0.11820356519811874
-man,RandomForest,sleep_diary_quality_Very good,0.06601332972213021
+man,RandomForest,sleep_diary_quality_Very good,0.06601332972213023
 man,RandomForest,sleep_diary_quality_Very poor,0.06062152183286011
 man,RandomForest,sleep_diary_quality_Poor,0.04611424788769473
 man,RandomForest,session_count_24h,0.044035152722559825
-man,RandomForest,sleep_diary_quality_Good,0.04262474199364411
-man,RandomForest,steam_unique_games_24h,0.03977531574560563
-man,RandomForest,had_stress,0.032130516376187246
-man,RandomForest,sleep_diary_quality_Fair,0.02323057680258214
-man,RandomForest,social_gaming_4,0.022774871753821185
-man,RandomForest,ethnicity_White alone,0.022390436241226195
-man,RandomForest,employment_Working full-time,0.021547483715883824
+man,RandomForest,sleep_diary_quality_Good,0.042624741993644126
+man,RandomForest,steam_unique_games_24h,0.03977531574560564
+man,RandomForest,had_stress,0.03213051637618724
+man,RandomForest,sleep_diary_quality_Fair,0.023230576802582135
+man,RandomForest,social_gaming_4,0.022774871753821188
+man,RandomForest,ethnicity_White alone,0.022390436241226188
+man,RandomForest,employment_Working full-time,0.02154748371588382
 man,RandomForest,social_gaming_7,0.020742063326282662
-man,RandomForest,edu_level_Other,0.020623822662111158
+man,RandomForest,edu_level_Other,0.020623822662111164
 man,RandomForest,social_gaming_6,0.02019160061271314
 man,RandomForest,edu_level_Some_college_or_associate,0.019341006722724242
 man,RandomForest,social_gaming_5,0.01893271584080661
-man,RandomForest,sleep_diary_day_type_Regular work day,0.018205684190150388
-man,RandomForest,sleep_diary_day_type_Regular day off,0.017930463511277688
+man,RandomForest,sleep_diary_day_type_Regular work day,0.018205684190150385
+man,RandomForest,sleep_diary_day_type_Regular day off,0.017930463511277684
 man,RandomForest,ethnicity_Two or More Races,0.016758478655005765
 man,RandomForest,employment_Not currently employed,0.01661097132994909
 man,RandomForest,"marital_status_Single, never married",0.014096099999924734
-man,RandomForest,employment_Working part-time,0.013738700483164832
+man,RandomForest,employment_Working part-time,0.013738700483164829
 man,RandomForest,employment_Student,0.013569335632990898
-man,RandomForest,ethnicity_Black or African American alone,0.013333222064792453
+man,RandomForest,ethnicity_Black or African American alone,0.013333222064792451
 man,RandomForest,edu_level_High_school_or_lower,0.012942004976278825
 man,RandomForest,ethnicity_Asian alone,0.01282629771060528
 man,RandomForest,sleep_diary_day_type_Weekend,0.012373059951525194
 man,RandomForest,played24hr,0.011511933938113613
 man,RandomForest,marital_status_Married,0.01130972380056565
-man,RandomForest,marital_status_In a domestic partnership or civil union,0.010050202729179288
+man,RandomForest,marital_status_In a domestic partnership or civil union,0.010050202729179291
 man,RandomForest,ethnicity_Some Other Race alone,0.00696953348188014
 man,RandomForest,sleep_diary_day_type_Other,0.006488090784405522
-man,RandomForest,sleep_diary_day_type_Vacation day,0.004732254250872147
-man,RandomForest,employment_Other,0.004552275000566671
-man,RandomForest,sleep_diary_day_type_Holiday,0.0035439320109755712
-man,RandomForest,marital_status_Other,0.003004556482237551
+man,RandomForest,sleep_diary_day_type_Vacation day,0.004732254250872145
+man,RandomForest,employment_Other,0.00455227500056667
+man,RandomForest,sleep_diary_day_type_Holiday,0.003543932010975571
+man,RandomForest,marital_status_Other,0.0030045564822375505
 man,RandomForest,ethnicity_Other,0.0007796158181477248
-man,RandomForest,employment_A homemaker or stay-at-home parent,0.00044249221098991576
+man,RandomForest,employment_A homemaker or stay-at-home parent,0.00044249221098991554
 man,RandomForest,gender_Man,0.0
-man,XGBoost,sleep_diary_quality_Very poor,0.1317376345396042
-man,XGBoost,sleep_diary_quality_Very good,0.123708575963974
-man,XGBoost,sleep_diary_quality_Good,0.06971706449985504
-man,XGBoost,sleep_diary_quality_Poor,0.046962421387434006
-man,XGBoost,sleep_diary_quality_Fair,0.0364142470061779
-man,XGBoost,marital_status_In a domestic partnership or civil union,0.027690719813108444
-man,XGBoost,"marital_status_Single, never married",0.026127886027097702
-man,XGBoost,employment_Working full-time,0.02499736100435257
-man,XGBoost,employment_Student,0.024354131892323494
-man,XGBoost,marital_status_Married,0.023845259100198746
-man,XGBoost,ethnicity_Two or More Races,0.022577999159693718
-man,XGBoost,had_stress,0.02239793911576271
-man,XGBoost,ethnicity_White alone,0.02156306616961956
-man,XGBoost,employment_Not currently employed,0.021427897736430168
-man,XGBoost,edu_level_Some_college_or_associate,0.021051529794931412
-man,XGBoost,edu_level_High_school_or_lower,0.020734695717692375
-man,XGBoost,employment_Working part-time,0.020715132355690002
-man,XGBoost,age,0.020203450694680214
-man,XGBoost,marital_status_Other,0.019913408905267715
-man,XGBoost,employment_Other,0.017772100865840912
-man,XGBoost,employment_A homemaker or stay-at-home parent,0.01752936840057373
-man,XGBoost,sleep_diary_day_type_Vacation day,0.017464810982346535
-man,XGBoost,edu_level_Other,0.016678938642144203
-man,XGBoost,ethnicity_Some Other Race alone,0.01659107767045498
-man,XGBoost,ethnicity_Asian alone,0.01655641943216324
-man,XGBoost,ethnicity_Black or African American alone,0.014634175226092339
-man,XGBoost,played24hr,0.013334239833056927
-man,XGBoost,steam_minutes_24h,0.013212836347520351
-man,XGBoost,sleep_diary_day_type_Regular work day,0.012882092967629433
-man,XGBoost,social_gaming_6,0.012525022029876709
-man,XGBoost,social_gaming_7,0.011804550886154175
-man,XGBoost,sleep_diary_day_type_Holiday,0.011758556589484215
-man,XGBoost,ethnicity_Other,0.011733129620552063
-man,XGBoost,sleep_diary_day_type_Regular day off,0.01137892808765173
-man,XGBoost,sleep_diary_day_type_Other,0.010700278915464878
-man,XGBoost,sleep_diary_day_type_Weekend,0.010250124149024487
-man,XGBoost,steam_unique_games_24h,0.010015674866735935
-man,XGBoost,social_gaming_5,0.009822283871471882
-man,XGBoost,session_count_24h,0.008823763579130173
-man,XGBoost,social_gaming_4,0.00839119590818882
+man,XGBoost,sleep_diary_quality_Very poor,0.1495174914598465
+man,XGBoost,sleep_diary_quality_Very good,0.11780285835266113
+man,XGBoost,sleep_diary_quality_Good,0.06234261021018028
+man,XGBoost,sleep_diary_quality_Poor,0.050419021397829056
+man,XGBoost,sleep_diary_quality_Fair,0.037504348903894424
+man,XGBoost,marital_status_In a domestic partnership or civil union,0.027902718633413315
+man,XGBoost,employment_Working full-time,0.023790307343006134
+man,XGBoost,ethnicity_White alone,0.023342641070485115
+man,XGBoost,marital_status_Married,0.02323351427912712
+man,XGBoost,"marital_status_Single, never married",0.02225058153271675
+man,XGBoost,employment_Student,0.022158818319439888
+man,XGBoost,ethnicity_Two or More Races,0.021936750039458275
+man,XGBoost,edu_level_Some_college_or_associate,0.021452058106660843
+man,XGBoost,employment_Working part-time,0.021351203322410583
+man,XGBoost,edu_level_High_school_or_lower,0.021179519593715668
+man,XGBoost,employment_Not currently employed,0.02083381451666355
+man,XGBoost,had_stress,0.020768603309988976
+man,XGBoost,age,0.020432760939002037
+man,XGBoost,employment_Other,0.020193737000226974
+man,XGBoost,ethnicity_Some Other Race alone,0.019149335101246834
+man,XGBoost,sleep_diary_day_type_Vacation day,0.017791246995329857
+man,XGBoost,edu_level_Other,0.016963161528110504
+man,XGBoost,marital_status_Other,0.01671859808266163
+man,XGBoost,ethnicity_Asian alone,0.015862712636590004
+man,XGBoost,employment_A homemaker or stay-at-home parent,0.015072481706738472
+man,XGBoost,ethnicity_Black or African American alone,0.015058261342346668
+man,XGBoost,steam_minutes_24h,0.012984761968255043
+man,XGBoost,played24hr,0.012692817486822605
+man,XGBoost,social_gaming_6,0.012561602517962456
+man,XGBoost,sleep_diary_day_type_Holiday,0.012502956204116344
+man,XGBoost,sleep_diary_day_type_Regular work day,0.012467784807085991
+man,XGBoost,social_gaming_7,0.011899148114025593
+man,XGBoost,sleep_diary_day_type_Regular day off,0.011497315019369125
+man,XGBoost,ethnicity_Other,0.011154045350849628
+man,XGBoost,sleep_diary_day_type_Other,0.010271337814629078
+man,XGBoost,steam_unique_games_24h,0.009875079616904259
+man,XGBoost,social_gaming_5,0.009853322058916092
+man,XGBoost,sleep_diary_day_type_Weekend,0.00982190016657114
+man,XGBoost,session_count_24h,0.008736730553209782
+man,XGBoost,social_gaming_4,0.0086519755423069
 man,XGBoost,gender_Man,0.0

@@ -54,6 +54,25 @@ FEATURE_COLS = DEMOGRAPHIC_FEATURES + CONTEXTUAL_FEATURES + STEAM_FEATURES
 def prettify_label(text: str) -> str:
     return str(text).replace("_", " ")
 
+def get_original_feature(feature_name: str) -> str:
+    """
+    Convert one-hot encoded feature names back to their original feature name.
+    """
+    categorical_features = {
+        "sleep_diary_quality",
+        "sleep_diary_day_type",
+        "gender",
+        "ethnicity",
+        "edu_level",
+        "marital_status",
+        "employment",
+    }
+
+    for col in categorical_features:
+        if feature_name.startswith(col + "_"):
+            return col
+
+    return feature_name
 
 def safe_file_token(text: str) -> str:
     return str(text).strip().lower().replace(" ", "-").replace("_", "-")
@@ -71,6 +90,13 @@ def save_top10_feature_importance_plot(
     model_name: str,
     output_dir: Path,
 ) -> None:
+    importance_df = importance_df.copy()
+    importance_df["feature"] = importance_df["feature"].apply(get_original_feature)
+    importance_df = (
+        importance_df
+        .groupby("feature", as_index=False)["importance"]
+        .sum()
+    )
     top10 = importance_df.nlargest(10, "importance").copy()
     top10["feature_pretty"] = top10["feature"].map(prettify_label)
     top10 = top10.sort_values("importance", ascending=False).reset_index(drop=True)
@@ -290,7 +316,14 @@ def extract_tree_importance(model: Pipeline, model_name: str) -> pd.DataFrame:
             "feature": feature_names,
             "importance": tree_model.feature_importances_,
         }
-    ).sort_values("importance", ascending=False)
+    )
+    importance_df["feature"] = importance_df["feature"].apply(get_original_feature)
+
+    importance_df = (
+        importance_df
+        .groupby(["model", "feature"], as_index=False)["importance"]
+        .sum()
+    )
     return importance_df.reset_index(drop=True)
 
 
@@ -584,7 +617,7 @@ def save_model_interpretation_outputs(
                 model_name=model_name,
             )
             round_numeric_df(importance_df).to_csv(
-                output_dir / f"{safe_model_name(model_name)}_feature_importance_onehot.csv",
+                output_dir / f"{safe_model_name(model_name)}_feature_importance.csv",
                 index=False,
             )
             save_top10_feature_importance_plot(
@@ -596,7 +629,7 @@ def save_model_interpretation_outputs(
 
     if tree_importance_frames:
         round_numeric_df(pd.concat(tree_importance_frames, ignore_index=True)).to_csv(
-            output_dir / "tree_model_feature_importance_onehot.csv",
+            output_dir / "tree_model_feature_importance.csv",
             index=False,
         )
 
